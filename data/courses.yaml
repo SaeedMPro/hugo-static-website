@@ -1,4 +1,16 @@
 # Sample list — confirm courses, instructors and terms.
+- id: "edge"
+  level: "msc"
+  title_fa: "رایانش لبه"
+  title_en: "Edge Computing"
+  instructors: ["kaviani"]
+  term_fa: ""
+  term_en: ""
+  summary_fa: "گره‌های لبه، تخلیهٔ بار و تأخیر سرویس."
+  summary_en: "Edge nodes, task offloading and service latency."
+  url: ""
+  location_fa: ""
+  location_en: ""
 - id: "acn"
   level: "msc"
   title_fa: "شبکه‌های کامپیوتری پیشرفته"

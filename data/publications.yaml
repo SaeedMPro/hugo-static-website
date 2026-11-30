@@ -1,3 +1,13 @@
+- id: karimi2026edge
+  year: 2026
+  type: conference
+  areas: ["edge"]
+  title: "Latency-Aware Task Offloading for Constrained Edge Nodes"
+  authors: [karimi, kaviani]
+  venue: "Workshop on Edge Networking (demo venue)"
+  pdf: ""
+  doi: ""
+  code: ""
 - id: sadri2025telemetry
   year: 2025
   type: conference

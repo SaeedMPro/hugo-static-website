@@ -1,0 +1,23 @@
+type: "seminar"
+date: "2026-12-02"
+time: "14:00–15:30"
+title_fa: "تخلیهٔ بار محاسباتی در شبکه‌های لبه"
+title_en: "Computation offloading in edge networks"
+speaker: "karimi"
+speaker_fa: ""
+speaker_en: ""
+supervisor: "kaviani"
+location_fa: "آزمایشگاه پژوهشی شبکه"
+location_en: "Network research laboratory"
+summary_fa: "مروری بر تصمیم تخلیهٔ بار بین دستگاه و گره لبه."
+summary_en: "A review of offloading decisions between a device and an edge node."
+body_fa: |
+  سارا کریمی نتیجهٔ اولیهٔ پروژهٔ تخلیهٔ بار را ارائه می‌کند.
+body_en: |
+  Sara Karimi presents an early result from the task-offloading project.
+slides: ""
+video: ""
+online: ""
+news: "edge-seminar"
+publications: ["karimi2026edge"]
+projects: ["edge-offload"]

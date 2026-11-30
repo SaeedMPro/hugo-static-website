@@ -83,7 +83,7 @@ Push the `main` branch. GitHub Actions installs Hugo 0.139.0 extended, runs `hug
 
 In the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. The site is published at:
 
-`https://<user>.github.io/hugo-static-website/`
+`https://<user>.github.io/<repository>/`
 
 English is at `/en/`. The same workflow also runs every night at 20:30 UTC (midnight in Tehran) so yesterday's events leave the upcoming list without a new commit.
 
@@ -183,7 +183,7 @@ funding_en: ""
 
 ### Research areas
 
-Add `data/areas/<id>.yaml`. Current ids are `sdn`, `iot`, `sec`, and `te`.
+Add `data/areas/<id>.yaml`. Current ids are `sdn`, `iot`, `sec`, `te`, and `edge`.
 
 ```yaml
 weight: 1

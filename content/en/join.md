@@ -14,6 +14,9 @@ topics:
   - title: "Energy optimisation in sensor networks"
     areas: ["iot"]
     project: "wsn-energy"
+  - title: "Task offloading at edge nodes"
+    areas: ["edge"]
+    project: "edge-offload"
 faq:
   - q: "Who can join?"
     a: "MSc and PhD students who are interested in computer networks and want to do their thesis in this area."

@@ -10,7 +10,7 @@ facts:
   - value: "۱۳۹۰"
     label: "آغاز پذیرش دانشجوی کارشناسی ارشد گرایش شبکه"
     href: ""
-  - value: "۴"
+  - value: "۵"
     label: "حوزهٔ پژوهشی"
     href: "research"
 labs:

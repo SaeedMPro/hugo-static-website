@@ -1,0 +1,17 @@
+weight: 5
+icon: "iot"
+short_fa: "لبه"
+short_en: "Edge"
+title_fa: "رایانش لبه"
+title_en: "Edge computing"
+summary_fa: "اجرای پردازش نزدیک به دستگاه به‌جای ارسال همهٔ داده به ابر."
+summary_en: "Running computation close to the device instead of sending every reading to the cloud."
+topics_fa: ["تخلیهٔ بار محاسباتی", "گره‌های لبه", "تأخیر سرویس"]
+topics_en: ["Computation offloading", "Edge nodes", "Service latency"]
+body_fa: |
+  این حوزه تصمیم می‌گیرد کدام وظیفه روی دستگاه بماند و کدام به گره لبه برود.
+body_en: |
+  This area decides which task stays on the device and which one moves to an edge node.
+tools:
+  - name: "Mininet"
+    url: "https://mininet.org/"

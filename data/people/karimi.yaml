@@ -1,0 +1,19 @@
+name_fa: "سارا کریمی"
+name_en: "Sara Karimi"
+role: msc
+status: current
+weight: 1
+areas: ["edge"]
+advisors: ["kaviani"]
+start_year: "1404"
+thesis_fa: "تخلیهٔ بار محاسباتی در شبکه‌های لبه"
+thesis_en: "Computation offloading in edge networks"
+interests_fa: ["رایانش لبه", "تخلیهٔ بار"]
+interests_en: ["Edge computing", "Computation offloading"]
+email: "s.karimi@example.com"
+photo: ""
+cv: ""
+bio_fa: |
+  دانشجوی کارشناسی ارشد. روی تصمیم تخلیهٔ بار بین دستگاه و گره لبه کار می‌کند.
+bio_en: |
+  MSc student. Works on offloading decisions between a device and an edge node.

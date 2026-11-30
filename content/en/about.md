@@ -10,7 +10,7 @@ facts:
   - value: "2011"
     label: "First MSc intake in computer networks"
     href: ""
-  - value: "4"
+  - value: "5"
     label: "Research areas"
     href: "research"
 labs:

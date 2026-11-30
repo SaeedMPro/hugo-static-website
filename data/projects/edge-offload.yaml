@@ -1,0 +1,16 @@
+title_fa: "تخلیهٔ بار در گره‌های لبه"
+title_en: "Task offloading at edge nodes"
+status: active
+weight: 4
+areas: ["edge"]
+members: [kaviani, karimi]
+publications: [karimi2026edge]
+code: ""
+tools: ["Mininet"]
+summary_fa: "انتخاب محل اجرای وظیفه بین دستگاه و گره لبه برای کاهش تأخیر."
+summary_en: "Choosing whether a task runs on the device or on an edge node so that latency stays low."
+body_fa: |
+  آزمایش‌ها روی Mininet انجام می‌شود. معیار اصلی تأخیر پاسخ برای وظایف کوتاه است.
+body_en: |
+  Experiments run on Mininet. The main measure is response latency for short tasks.
+start_year: "1404"

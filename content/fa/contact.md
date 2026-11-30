@@ -2,7 +2,7 @@
 title: "تماس"
 translationKey: "contact"
 layout: "contact"
-lead: "برای پرسش دربارهٔ پژوهش، همکاری یا پیوستن به گروه با ما در تماس باشید."
+lead: "نشانی، ایمیل و نقشهٔ دسترسی به گروه، و اطلاعات تماس اعضای هیئت علمی."
 office_hours: ""
 directions: ""
 ---

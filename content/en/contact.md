@@ -2,7 +2,7 @@
 title: "Contact"
 translationKey: "contact"
 layout: "contact"
-lead: "Questions about our research, collaborations or joining the group — get in touch."
+lead: "The group’s address, email and map, and contact details for its faculty."
 office_hours: ""
 directions: ""
 ---

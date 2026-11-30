@@ -2,8 +2,8 @@
 {{- $pages := .Pages.ByWeight -}}
 {{- $ids := slice -}}
 {{- range $pages }}{{ with .Params.pid }}{{ $ids = $ids | append . }}{{ end }}{{ end -}}
-{{- /* The resources panel only shows when the Resources page exists and lists code or data from one of these projects. */ -}}
-{{- $resources := site.GetPage "resources" -}}
+{{- /* The resources panel only shows when the Resources page is published and lists code or data from one of these projects. */ -}}
+{{- $resources := partial "published.html" "resources" -}}
 {{- $linked := where (site.Data.resources | default slice) "project" "in" $ids -}}
 {{- $panel := and $resources $linked -}}
 <header class="page-head">

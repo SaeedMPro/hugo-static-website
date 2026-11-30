@@ -1,34 +1,18 @@
 {{ define "main" }}
-{{- $areas := slice -}}
-{{- $researchHref := "" -}}
-{{- with site.GetPage "research" }}{{ $areas = .RegularPages.ByWeight }}{{ $researchHref = .RelPermalink }}{{ end -}}
-
-<header class="home-hero">
-  <div class="wrap home-hero__inner">
-    <div class="home-hero__text">
-      {{- $tag := slice }}
-      {{- range slice site.Params.group site.Params.university }}{{ with . }}{{ $tag = $tag | append . }}{{ end }}{{ end }}
-      {{- with $tag }}
-      <p class="home-hero__tag"><span class="home-hero__dot" aria-hidden="true"></span><span>{{ range $i, $part := . }}{{ if $i }} · {{ end }}<span class="home-hero__part">{{ $part }}</span>{{ end }}</span></p>
-      {{- end }}
-      <h1>{{ .Params.hero_title | default .Title }}</h1>
-      {{- with .Params.hero_lead | default .Description }}
-      <p class="lead">{{ . }}</p>
-      {{- end }}
-      <div class="home-hero__actions">
-        {{- with site.GetPage "people" }}
-        <a class="btn btn--lg btn--primary" href="{{ .RelPermalink }}">{{ i18n "seePeople" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
-        {{- end }}
-        {{- with site.GetPage "join" }}
-        <a class="btn btn--lg btn--secondary" href="{{ .RelPermalink }}">{{ i18n "join" }}</a>
-        {{- end }}
-      </div>
-    </div>
-    {{ partial "home-topology.html" $areas }}
+{{- /* Home: a plain page heading (group, department, university, research areas), then research areas, people,
+  recent publications and active projects, all filled from data. Each block links to its published section only. */ -}}
+<header class="page-head home-head">
+  <div class="wrap">
+    <h1>{{ .Params.hero_title | default .Title }}</h1>
+    {{- with .Params.hero_lead | default .Description }}
+    <p class="lead">{{ . }}</p>
+    {{- end }}
   </div>
 </header>
 
-{{- with $areas }}
+{{- with partial "published.html" "research" }}
+{{- $researchHref := .RelPermalink }}
+{{- with .RegularPages.ByWeight }}
 <section class="section section--lg" aria-labelledby="home-areas">
   <div class="wrap home-areas">
     {{ partial "section-head.html" (dict "title" (i18n "researchAreas") "id" "home-areas" "href" $researchHref "link" (i18n "allResearch")) }}
@@ -40,71 +24,42 @@
   </div>
 </section>
 {{- end }}
-
-{{- with site.GetPage "projects" }}
-{{- $projectsHref := .RelPermalink }}
-{{- $all := .RegularPages.ByWeight }}
-{{- $shown := first 4 (where $all "Params.status" "active") }}
-{{- $title := i18n "activeProjects" }}
-{{- if not $shown }}
-  {{- /* No active project: show the newest ones — by date when projects carry dates, else in list (weight) order. */}}
-  {{- $recent := $all }}
-  {{- range $all }}{{ if not .Date.IsZero }}{{ $recent = $all.ByDate.Reverse }}{{ end }}{{ end }}
-  {{- $shown = first 2 $recent }}
-  {{- $title = i18n "home_recentProjects" }}
 {{- end }}
-{{- with $shown }}
-<section class="section section--lg" aria-labelledby="home-projects">
-  <div class="wrap">
-    {{ partial "section-head.html" (dict "title" $title "id" "home-projects" "href" $projectsHref "link" (i18n "allProjects")) }}
-    <div class="home-grid home-grid--projects">
+
+{{- with partial "published.html" "people" }}
+{{- $peopleHref := .RelPermalink }}
+{{- $current := where .Pages "Params.status" "ne" "alumni" }}
+{{- $faculty := (where $current "Params.role" "faculty").ByWeight }}
+{{- $members := slice }}
+{{- range $role := slice "postdoc" "phd" "msc" "bsc" "staff" }}
+  {{- range (where $current "Params.role" $role).ByWeight }}{{ $members = $members | append . }}{{ end }}
+{{- end }}
+{{- if or $faculty $members }}
+<section class="section section--lg" aria-labelledby="home-people">
+  <div class="wrap home-people">
+    {{ partial "section-head.html" (dict "title" (i18n "people") "id" "home-people" "href" $peopleHref "link" (i18n "allPeople")) }}
+    {{- with $faculty }}
+    <div class="grid people-grid people-grid--feature">
       {{- range . }}
-      {{ partial "project-card.html" . }}
+      {{ partial "person-card.html" (dict "page" . "variant" "feature") }}
       {{- end }}
     </div>
+    {{- end }}
+    {{- with $members }}
+    <div class="grid people-grid">
+      {{- range . }}
+      {{ partial "person-card.html" (dict "page" . "variant" "compact") }}
+      {{- end }}
+    </div>
+    {{- end }}
   </div>
 </section>
 {{- end }}
 {{- end }}
 
-{{- $news := slice }}
-{{- $newsHref := "" }}
-{{- with site.GetPage "news" }}{{ $news = first 3 .RegularPages.ByDate.Reverse }}{{ $newsHref = .RelPermalink }}{{ end }}
-{{- $eventsSection := site.GetPage "events" }}
-{{- if or $news $eventsSection }}
-<div class="section section--lg">
-  <div class="wrap home-pair">
-    {{- with $news }}
-    <section class="home-pair__main" aria-labelledby="home-news">
-      {{ partial "section-head.html" (dict "title" (i18n "latestNews") "id" "home-news" "href" $newsHref "link" (i18n "allNews")) }}
-      <div class="list-card">
-        {{- range . }}
-        {{ partial "news-item.html" (dict "page" . "summary" true) }}
-        {{- end }}
-      </div>
-    </section>
-    {{- end }}
-    {{- with $eventsSection }}
-    <section class="home-pair__side" aria-labelledby="home-events">
-      {{ partial "section-head.html" (dict "title" (i18n "events") "id" "home-events" "href" .RelPermalink "link" (i18n "allEvents")) }}
-      {{- with partial "home-events.html" . }}
-      <div class="home-events">
-        {{- range . }}
-        {{ partial "event-card.html" . }}
-        {{- end }}
-      </div>
-      {{- else }}
-      <p class="empty"><span class="icon-tile icon-tile--sm">{{ partial "icon.html" (dict "name" "calendar" "size" 20) }}</span><span>{{ i18n "noUpcoming" }}</span></p>
-      {{- end }}
-    </section>
-    {{- end }}
-  </div>
-</div>
-{{- end }}
-
-{{- with partial "home-pubs.html" 3 }}
+{{- with partial "home-pubs.html" 5 }}
 {{- $pubsHref := "" }}
-{{- with site.GetPage "publications" }}{{ $pubsHref = .RelPermalink }}{{ end }}
+{{- with partial "published.html" "publications" }}{{ $pubsHref = .RelPermalink }}{{ end }}
 <section class="section section--lg home-pubs" aria-labelledby="home-pubs">
   <div class="wrap">
     {{ partial "section-head.html" (dict "title" (i18n "recentPubs") "id" "home-pubs" "href" $pubsHref "link" (i18n "allPubs")) }}
@@ -117,5 +72,29 @@
 </section>
 {{- end }}
 
-{{ partial "cta-join.html" . }}
+{{- with partial "published.html" "projects" }}
+{{- $projectsHref := .RelPermalink }}
+{{- $all := .RegularPages.ByWeight }}
+{{- $shown := first 4 (where $all "Params.status" "active") }}
+{{- $title := i18n "activeProjects" }}
+{{- if not $shown }}
+  {{- /* No active project: show the newest ones — by date when projects carry dates, else in list (weight) order. */}}
+  {{- $recent := $all }}
+  {{- range $all }}{{ if not .Date.IsZero }}{{ $recent = $all.ByDate.Reverse }}{{ end }}{{ end }}
+  {{- $shown = first 2 $recent }}
+  {{- $title = i18n "home_recentProjects" }}
+{{- end }}
+{{- with $shown }}
+<section class="section section--lg section--end" aria-labelledby="home-projects">
+  <div class="wrap">
+    {{ partial "section-head.html" (dict "title" $title "id" "home-projects" "href" $projectsHref "link" (i18n "allProjects")) }}
+    <div class="home-grid home-grid--projects">
+      {{- range . }}
+      {{ partial "project-card.html" . }}
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}
+{{- end }}
 {{ end }}

@@ -1,9 +1,8 @@
 ---
-title: "Join us"
+title: "Joining the group"
 translationKey: "join"
 layout: "join"
-eyebrow: "Research opportunities"
-lead: "If you are interested in computer networks and want to do your MSc or PhD thesis in this area, we would like to hear from you."
+lead: "The group’s faculty supervise MSc and PhD theses in computer networks. This page lists the background we expect, the open thesis topics and how to apply."
 requirements: ["Networking fundamentals and the TCP/IP stack", "Programming in Python or C", "Comfort with Linux"]
 topics:
   - title: "Network telemetry with programmable switches"
@@ -15,13 +14,6 @@ topics:
   - title: "Energy optimisation in sensor networks"
     areas: ["iot"]
     project: "wsn-energy"
-steps:
-  - title: "Read our work"
-    text: "Look through our research areas and recent publications."
-  - title: "Pick a topic"
-    text: "Choose one of the open topics or propose your own."
-  - title: "Send your CV"
-    text: "Email your CV and research interests to the group."
 faq:
   - q: "Who can join?"
     a: "MSc and PhD students who are interested in computer networks and want to do their thesis in this area."

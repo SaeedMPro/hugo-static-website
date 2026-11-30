@@ -89,23 +89,6 @@
 .pg-topic h3 { font-size: 1.25rem; line-height: var(--lh-h3); font-weight: 750; text-wrap: pretty; }
 .pg-topic .foot { display: flex; flex-direction: column; align-items: flex-start; padding-top: 0.75rem; border-top: 1px solid var(--line-faint); }
 
-/* Join: numbered steps on the link-and-node line */
-.pg-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18.75rem, 100%), 1fr)); gap: 2rem 0; }
-.pg-step { min-width: 0; display: flex; flex-direction: column; gap: 1.125rem; }
-.pg-step .marker { display: flex; align-items: center; }
-.pg-step .marker::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line-strong); }
-.pg-step:last-child .marker::before {
-  content: ""; order: 2; flex: none; width: 9px; height: 9px; border: 2px solid var(--primary); border-radius: 50%; background: var(--bg);
-}
-.pg-step .num {
-  flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-  border: 2px solid var(--primary); border-radius: 50%; background: var(--surface); color: var(--primary);
-  font-size: 1rem; line-height: 1; font-weight: 800;
-}
-.pg-step .text { display: flex; flex-direction: column; gap: 0.375rem; padding-inline-end: 2rem; }
-.pg-step h3 { font-size: 1.1875rem; line-height: var(--lh-h3); font-weight: 750; text-wrap: pretty; }
-.pg-step p { margin: 0; font-size: 0.9375rem; line-height: var(--lh-small); color: var(--ink-2); text-wrap: pretty; }
-
 /* Join: questions */
 .pg-faq { padding: 0.5rem 1.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
 .pg-faq details + details { border-top: 1px solid var(--line-faint); }
@@ -293,7 +276,6 @@
   .pg-faq { padding-inline: 1.25rem; }
   .pg-soft { padding-inline: 1.25rem; }
   .pg-place, .pg-details { padding-inline: 1.25rem; }
-  .pg-step .text { padding-inline-end: 0; }
   .pg-nf { padding-block: 3.5rem 5rem; }
   .pg-nf-search .btn { flex: 1 1 100%; }
 }

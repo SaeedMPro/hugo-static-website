@@ -44,7 +44,8 @@ disableKinds = ["taxonomy", "term"]
   github = "https://github.com/"
   map = "https://www.openstreetmap.org/search?query=Bu-Ali%20Sina%20University%20Hamedan"
   # Header menu, in order. Each name is a page or section of the site.
-  nav = ["about", "research", "people", "projects", "publications", "news", "events", "teaching", "resources", "join", "contact"]
+  # News, Events, Teaching and Resources are unpublished on purpose (build.render: never in their _index.md).
+  nav = ["about", "research", "people", "projects", "publications", "join", "contact"]
 
 [mediaTypes."text/x-bibtex"]
   suffixes = ["bib"]

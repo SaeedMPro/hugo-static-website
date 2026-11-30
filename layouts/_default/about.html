@@ -4,7 +4,6 @@
 {{- $faculty := partial "pages-faculty.html" . -}}
 <header class="page-head">
   <div class="wrap">
-    <span class="eyebrow">{{ site.Title }}</span>
     <h1>{{ .Title }}</h1>
     {{- with .Params.lead }}
     <p class="lead">{{ . }}</p>
@@ -105,5 +104,5 @@
 </section>
 {{- end }}
 
-{{ partial "cta-join.html" . }}
+<div class="section--end"></div>
 {{ end }}

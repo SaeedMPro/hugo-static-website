@@ -1,0 +1,6 @@
+{{- /* context: a page path or section name ("news", "people/kaviani"). Returns that page when Hugo writes it to disk,
+  or "" when there is no such page or it is not built (build.render: never gives it an empty RelPermalink;
+  site.GetPage still finds it). Link to a section by name only through this partial. */ -}}
+{{- $res := "" -}}
+{{- with site.GetPage . }}{{ if .RelPermalink }}{{ $res = . }}{{ end }}{{ end -}}
+{{- return $res -}}

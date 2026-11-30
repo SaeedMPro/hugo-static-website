@@ -49,6 +49,8 @@ These adapters build one page per data file. Do not add Markdown pages beside th
 - `content/*/research/_content.gotmpl` reads `data/areas/<id>.yaml` and creates `/research/<id>/`
 - `content/*/events/_content.gotmpl` reads `data/events/<id>.yaml` and creates `/events/<id>/`
 
+News, Events, Teaching, and Resources are unpublished on purpose: their `_index.md` files set `build.render: never` and `build.list: never` and cascade both to every page in the section, so nothing under `/news/`, `/events/`, `/teaching/`, or `/resources/` is built, and the menu, footer, home page, and search index leave them out. The files and data stay in the repo. Templates link to a section by name through `partial "published.html" "<name>"`, which returns nothing for a section that is not built. To publish one again, remove those build settings and add it back to `nav`.
+
 Publications, courses, and resources stay as lists. They do not get their own page. A paper appears at `/publications/#<id>`.
 
 Generated files, besides HTML:
@@ -262,9 +264,9 @@ Delete both language files together.
 
 These pages already exist. Change both `content/fa/` and `content/en/`, and keep `translationKey` and `layout`.
 
-- Home, `_index.md`: `description` (footer and default meta description), `hero_title`, `hero_lead`. Areas, active projects, the three newest news items, two events, and three newest papers are filled from data.
+- Home, `_index.md`: `description` (footer and default meta description), `hero_title` (the page heading), `hero_lead`. Research areas, current people, the five newest papers, and active projects are filled from data.
 - About, `layout: about`: `lead`, `facts` (`value`, `label`, `href`), `labs` (`title`, `text`, optional `image` and `alt`). `href: "research"` links to a section. `href: ""` is plain text. An image path is relative to `static/`.
-- Join, `layout: join`: `eyebrow`, `lead`, `requirements` (list of strings), `topics` (`title`, `areas`, `project`; the section anchor is `#topics`), `steps` (`title`, `text`), `faq` (`q`, `a`).
+- Join, `layout: join`: `lead`, `requirements` (list of strings), `topics` (`title`, `areas`, `project`; the section anchor is `#topics`), `faq` (`q`, `a`). The closing "How to apply" section (`#apply`) uses the group email from `hugo.toml`.
 - Contact, `layout: contact`: `lead`, `office_hours`, `directions` (Markdown). Address, email, and the map link come from `hugo.toml`.
 
 Section list pages only need `title` and `lead` in `content/fa/<section>/_index.md` and the English copy: `people`, `research`, `projects`, `publications`, `news`, `events`, `resources`. Teaching also has `supervision_title` and `supervision_text`. Keep the `outputs` line on news, events, and publications.

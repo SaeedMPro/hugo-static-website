@@ -11,11 +11,11 @@
         </a>
         <p class="footer-mission">{{ site.Home.Description }}</p>
       </div>
-      {{- range slice (dict "title" "footerResearch" "keys" (slice "research" "projects" "publications")) (dict "title" "footerGroup" "keys" (slice "people" "news" "events" "teaching" "resources")) }}
+      {{- range slice (dict "title" "footerResearch" "keys" (slice "research" "projects" "publications")) (dict "title" "footerGroup" "keys" (slice "about" "people")) }}
       <div class="footer-col">
         <h2>{{ i18n .title }}</h2>
         <ul>
-          {{- range .keys }}{{ $key := . }}{{ with site.GetPage $key }}
+          {{- range .keys }}{{ $key := . }}{{ with partial "published.html" $key }}
           <li><a href="{{ .RelPermalink }}">{{ i18n (printf "foot_%s" $key) | default .LinkTitle }}</a></li>
           {{- end }}{{ end }}
         </ul>
@@ -24,7 +24,7 @@
       <div class="footer-col footer-col--contact">
         <h2>{{ i18n "footerContact" }}</h2>
         <ul>
-          {{- range slice "join" "contact" }}{{ with site.GetPage . }}
+          {{- range slice "join" "contact" }}{{ with partial "published.html" . }}
           <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
           {{- end }}{{ end }}
         </ul>
@@ -35,7 +35,7 @@
     <div class="footer-bottom">
       <span>© {{ $year }} MCTN · {{ site.Params.faculty }}</span>
       <nav aria-label="{{ i18n "footerLinks" }}">
-        {{- with site.GetPage "news" }}{{ with .OutputFormats.Get "rss" }}
+        {{- with partial "published.html" "news" }}{{ with .OutputFormats.Get "rss" }}
         <a href="{{ .RelPermalink }}">{{ partial "icon.html" (dict "name" "feed" "size" 16) }}<span>{{ i18n "newsFeed" }}</span></a>
         {{- end }}{{ end }}
         {{- with site.Params.github }}

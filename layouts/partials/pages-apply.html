@@ -1,0 +1,20 @@
+{{- /* The Join page's contact path (#apply): what to send, the group email and the Contact page. context: the join page. */ -}}
+{{- $contact := partial "published.html" "contact" -}}
+<section class="section section--end" id="apply" aria-labelledby="apply-title">
+  <div class="wrap">
+    {{ partial "section-head.html" (dict "title" (i18n "pages_howToApply") "id" "apply-title") }}
+    <div class="prose">
+      <p>{{ i18n "pages_applyText" }}</p>
+      {{- if or site.Params.email $contact }}
+      <ul>
+        {{- with site.Params.email }}
+        <li>{{ i18n "email" }}: <a href="mailto:{{ . }}" dir="ltr">{{ . }}</a></li>
+        {{- end }}
+        {{- with $contact }}
+        <li>{{ i18n "pages_applyAddress" }}: <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{- end }}
+      </ul>
+      {{- end }}
+    </div>
+  </div>
+</section>

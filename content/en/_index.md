@@ -1,6 +1,6 @@
 ---
-title: "MCTN"
-description: "We study networks that manage themselves, defend themselves and use less energy."
-hero_title: "Networks that manage themselves, defend themselves and use less energy."
-hero_lead: "MCTN is the computer networks research group of the Department of Computer Engineering at Bu-Ali Sina University. We work on software-defined networking, IoT and sensor networks, network security and traffic engineering."
+title: "Computer Networks Research Group"
+description: "MCTN is the computer networks research group of the Department of Computer Engineering at Bu-Ali Sina University. Its research covers software-defined networking, IoT and sensor networks, network security and traffic engineering."
+hero_title: "Computer Networks Research Group"
+hero_lead: "MCTN is the computer networks research group of the Department of Computer Engineering, Faculty of Engineering, Bu-Ali Sina University, Hamedan. Its members work in four areas: software-defined networking (controlling and programming a network from a central controller), IoT and wireless sensor networks (communication between low-power devices), network security (intrusion detection and defence against denial-of-service attacks) and traffic engineering (measuring traffic and choosing paths for flows)."
 ---

@@ -75,7 +75,7 @@
 {{- with site.GetPage "projects" }}{{ $projects = (where .Pages "Params.members" "intersect" (slice $pid)).ByWeight }}{{ end -}}
 {{- $pubsHref := "" }}{{ with site.GetPage "publications" }}{{ $pubsHref = .RelPermalink }}{{ end -}}
 {{- $projectsHref := "" }}{{ with site.GetPage "projects" }}{{ $projectsHref = .RelPermalink }}{{ end -}}
-{{- $teachHref := "" }}{{ with site.GetPage "teaching" }}{{ $teachHref = .RelPermalink }}{{ end -}}
+{{- $teachHref := "" }}{{ with partial "published.html" "teaching" }}{{ $teachHref = .RelPermalink }}{{ end -}}
 {{- $office := partial "loc.html" (dict "m" .Params "k" "office") -}}
 {{- $areas := slice -}}
 {{- range .Params.areas }}{{ if site.GetPage (printf "/research/%s" .) }}{{ $areas = $areas | append . }}{{ end }}{{ end -}}

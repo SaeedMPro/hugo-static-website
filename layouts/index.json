@@ -74,7 +74,7 @@
 {{- end -}}
 
 {{- /* News, newest first: date and summary. */ -}}
-{{- with site.GetPage "news" -}}
+{{- with partial "published.html" "news" -}}
   {{- range .Pages.ByDate.Reverse -}}
     {{- $alt := slice -}}
     {{- range .Translations }}{{ $alt = $alt | append .Title (.Params.summary | default (.Summary | plainify)) }}{{ end -}}
@@ -85,7 +85,7 @@
 {{- end -}}
 
 {{- /* Events, latest first: kind, date, time and summary. */ -}}
-{{- with site.GetPage "events" -}}
+{{- with partial "published.html" "events" -}}
   {{- range .Pages.ByDate.Reverse -}}
     {{- $e := .Params -}}
     {{- $parts := slice -}}
@@ -100,9 +100,10 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* Pages; Teaching and Resources are also found by their course and resource titles, in both languages. */ -}}
+{{- /* Pages; Teaching and Resources are also found by their course and resource titles, in both languages.
+  News, events and pages that are not built (build.render: never) stay out of the index. */ -}}
 {{- range $key := slice "about" "join" "contact" "teaching" "resources" -}}
-  {{- with site.GetPage $key -}}
+  {{- with partial "published.html" $key -}}
     {{- $alt := slice -}}
     {{- range .Translations }}{{ $alt = $alt | append .Title (.Params.lead | default .Description) }}{{ end -}}
     {{- if eq $key "teaching" }}{{ range site.Data.courses }}{{ $alt = $alt | append .title_fa .title_en }}{{ end }}{{ end -}}

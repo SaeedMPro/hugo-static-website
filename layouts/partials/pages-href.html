@@ -5,7 +5,7 @@
   {{- if or (hasPrefix $in "http://") (hasPrefix $in "https://") (hasPrefix $in "mailto:") (hasPrefix $in "tel:") (hasPrefix $in "#") -}}
     {{- $res = $in -}}
   {{- else -}}
-    {{- with site.GetPage $in }}{{ $res = .RelPermalink }}{{ else }}{{ warnf "pages: no page found for link %q" $in }}{{ end -}}
+    {{- with partial "published.html" $in }}{{ $res = .RelPermalink }}{{ else }}{{ warnf "pages: no published page for link %q" $in }}{{ end -}}
   {{- end -}}
 {{- end -}}
 {{- return $res -}}

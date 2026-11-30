@@ -1,4 +1,4 @@
 ---
 title: "Research"
-lead: "MCTN works across four connected areas — networks that manage themselves, defend themselves and use less energy."
+lead: "MCTN works in four areas: software-defined networking, IoT and sensor networks, network security and traffic engineering."
 ---

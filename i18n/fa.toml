@@ -360,3 +360,170 @@ filter_other_talk = "Talk"
 [membersCount]
 one = "{{ .Count }} عضو"
 other = "{{ .Count }} عضو"
+
+# pages redesign
+[pages_intro]
+other = "معرفی"
+[pages_labsNote]
+other = "جایی که پایان‌نامه‌ها و پروژه‌های گروه اجرا می‌شوند."
+[pages_remoteAccess]
+other = "دسترسی از راه دور"
+[pages_labWebsite]
+other = "وب‌سایت بستر"
+[pages_facultyCount]
+one = "{{ .Count }} عضو هیئت علمی"
+other = "{{ .Count }} عضو هیئت علمی"
+[pages_areasCount]
+one = "{{ .Count }} حوزه"
+other = "{{ .Count }} حوزه"
+[pages_hours]
+other = "ساعات حضور"
+[pages_requirementsNote]
+other = "آنچه پیش از شروع پایان‌نامه باید بدانید."
+[pages_topicsNote]
+other = "هر موضوع به یک پروژهٔ جاری گروه وصل است."
+[pages_faqNote]
+other = "پاسخ پرسش‌هایی که بیشتر از ما می‌پرسند."
+[pages_groupEmail]
+other = "ایمیل گروه"
+[pages_joinNote]
+other = "برای پیوستن به گروه، {{ .Link }} را ببینید."
+[pages_joinLink]
+other = "صفحهٔ پیوستن"
+
+# pubs redesign
+[pubs_bibAll]
+other = "دریافت BibTeX همه"
+[pubs_noResultsShort]
+other = "نتیجه‌ای پیدا نشد"
+[pubs_noResultsHint]
+other = "املای واژه را بررسی کنید، واژهٔ کوتاه‌تری بنویسید یا از این صفحه‌ها شروع کنید:"
+[pubs_kindProject]
+other = "پروژه"
+[pubs_kindNews]
+other = "خبر"
+[pubs_kindEvent]
+other = "رویداد"
+[pubs_kindPage]
+other = "صفحه"
+
+# research redesign
+[research_areaPage]
+other = "صفحهٔ حوزه"
+[research_toolsTitle]
+other = "ابزارها و بسترها"
+[research_toolsText]
+other = "بیشتر پژوهش‌ها روی این بسترها پیاده و آزموده می‌شوند."
+[research_remoteLab]
+other = "گروه به یک آزمایشگاه اینترنت اشیا در فرانسه دسترسی دارد و شبیه‌سازی‌ها و آزمایش‌های خود را از راه دور روی آن اجرا می‌کند."
+[research_labsNote]
+other = "شرح آزمایشگاه‌ها و بسترهای آزمایشی در {{ .Link }} آمده است."
+[research_labsLink]
+other = "صفحهٔ دربارهٔ گروه"
+[research_kicker]
+other = "{{ .N }} · حوزهٔ پژوهشی"
+[research_areaPubs]
+other = "انتشارات این حوزه"
+[research_activeMembers]
+other = "اعضای فعال در این حوزه"
+[research_otherAreas]
+other = "حوزه‌های دیگر"
+[projects_doneTitle]
+other = "پروژه‌های پایان‌یافته"
+[projects_page]
+other = "صفحهٔ پروژه"
+[projects_description]
+other = "شرح پروژه"
+
+# home redesign
+[home_faculty]
+other = "دانشکده فنی و مهندسی"
+[home_city]
+other = "همدان"
+[home_admitLabel]
+other = "پذیرش"
+[home_admitText]
+other = "دانشجوی کارشناسی ارشد و دکتری در هر {{ .N }} حوزه"
+[home_aboutTitle]
+other = "یک گروه پژوهشی در {{ .University }}"
+[home_aboutText]
+other = "MCTN گروه کوچکی از اعضای هیئت علمی و دانشجویان تحصیلات تکمیلی است که روی پروژه‌های مشترک کار می‌کنند. دانشجویان کارشناسی ارشد و دکتری پایان‌نامه‌های خود را در آزمایشگاه پژوهشی شبکه و روی بسترهای Mininet، ONOS و BMv2 انجام می‌دهند و شبیه‌سازی‌ها و آزمایش‌های اینترنت اشیا را از راه دور روی یک بستر آزمایشی در فرانسه اجرا می‌کنند."
+[home_factFaculty]
+one = "عضو هیئت علمی"
+other = "عضو هیئت علمی"
+[home_factProjects]
+one = "پروژهٔ فعال"
+other = "پروژهٔ فعال"
+[home_factAreas]
+one = "حوزهٔ پژوهشی"
+other = "حوزهٔ پژوهشی"
+[home_aboutMore]
+other = "بیشتر دربارهٔ گروه"
+[home_labsTitle]
+other = "آزمایشگاه‌ها و بسترها"
+[home_labsLink]
+other = "آزمایشگاه‌ها در صفحهٔ درباره"
+[home_team]
+other = "اعضای گروه"
+[home_cv]
+other = "رزومه"
+[home_joinButton]
+other = "راهنمای پیوستن و موضوعات آزاد"
+
+# people redesign
+[people_about]
+other = "درباره"
+[people_education]
+other = "سوابق تحصیلی"
+[people_positions]
+other = "سمت‌ها و سوابق کاری"
+[people_positionsShort]
+other = "سمت‌ها"
+[people_books]
+other = "کتاب‌ها"
+[people_teaching]
+other = "تدریس"
+[people_awards]
+other = "جوایز و عضویت‌ها"
+[people_awardsShort]
+other = "جوایز"
+[people_supervised]
+other = "دانشجویان تحت راهنمایی"
+[people_cv]
+other = "رزومه"
+[people_cvFa]
+other = "رزومهٔ فارسی (PDF)"
+[people_cvEn]
+other = "English CV (PDF)"
+[people_cvAny]
+other = "رزومه (PDF)"
+[people_cvFaShort]
+other = "فارسی"
+[people_cvEnShort]
+other = "English"
+[people_cvOf]
+other = "رزومهٔ {{ .Name }} (PDF)"
+[people_scholarOf]
+other = "{{ .Name }} در Google Scholar"
+[people_updated]
+other = "آخرین به‌روزرسانی: {{ .Date }}"
+[people_since]
+other = "ورودی {{ .Year }}"
+[people_thesis_phd]
+other = "پایان‌نامهٔ دکتری"
+[people_thesis_msc]
+other = "پایان‌نامهٔ کارشناسی ارشد"
+[people_thesis_bsc]
+other = "پروژهٔ کارشناسی"
+[people_inProgress]
+other = "در حال انجام"
+[people_defended]
+other = "دفاع‌شده"
+[people_defendedIn]
+other = "دفاع‌شده در {{ .Year }}"
+[people_skills]
+other = "مهارت‌ها"
+[people_groupmates]
+other = "هم‌گروهی‌ها"
+[people_allOnScholar]
+other = "همهٔ انتشارات در Google Scholar"

@@ -36,7 +36,12 @@
       <p class="footer-legal">
         <span>© {{ $year }} MCTN · {{ site.Params.faculty }}</span>
         {{- with site.Params.credit }}
-        <span class="footer-credit">{{ i18n "footer_credit" }} {{ with site.Params.credit_url }}<a href="{{ . }}">{{ site.Params.credit }}</a>{{ else }}{{ . }}{{ end }}</span>
+        {{- $name := . }}
+        {{- with site.Params.credit_url }}
+        <a class="footer-credit" href="{{ . }}">{{ partial "credit-badge.html" $name }}</a>
+        {{- else }}
+        <span class="footer-credit">{{ partial "credit-badge.html" $name }}</span>
+        {{- end }}
         {{- end }}
       </p>
       <nav aria-label="{{ i18n "footerLinks" }}">

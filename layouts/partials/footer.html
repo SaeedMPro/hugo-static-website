@@ -33,7 +33,12 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© {{ $year }} MCTN · {{ site.Params.faculty }}</span>
+      <p class="footer-legal">
+        <span>© {{ $year }} MCTN · {{ site.Params.faculty }}</span>
+        {{- with site.Params.credit }}
+        <span class="footer-credit">{{ i18n "footer_credit" }} {{ with site.Params.credit_url }}<a href="{{ . }}">{{ site.Params.credit }}</a>{{ else }}{{ . }}{{ end }}</span>
+        {{- end }}
+      </p>
       <nav aria-label="{{ i18n "footerLinks" }}">
         {{- with partial "published.html" "news" }}{{ with .OutputFormats.Get "rss" }}
         <a href="{{ .RelPermalink }}">{{ partial "icon.html" (dict "name" "feed" "size" 16) }}<span>{{ i18n "newsFeed" }}</span></a>

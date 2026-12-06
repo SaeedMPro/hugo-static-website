@@ -270,6 +270,8 @@ p:lang(en), .lead:lang(en), .prose li:lang(en) { hyphens: auto; }
 }
 .footer-bottom nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
 .footer-bottom a { font-size: 0.875rem; }
+.footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 0; text-align: start; }
+.footer-credit a { display: inline-flex; min-width: 0; color: var(--on-night-link); font-weight: 600; }
 
 /* Logo */
 .logo { display: block; flex: none; }

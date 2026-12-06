@@ -23,6 +23,8 @@ disableKinds = ["taxonomy", "term"]
       faculty = "دانشکده فنی و مهندسی، دانشگاه بوعلی سینا"
       address = "همدان، دانشگاه بوعلی سینا، دانشکده فنی و مهندسی، گروه مهندسی کامپیوتر"
       seminar = "چهارشنبه‌ها، ساعت ۱۴ · آزمایشگاه پژوهشی شبکه"
+      # Site credit in the footer: the name of the person who designed and built the site. Empty hides the line.
+      credit = ""
   [languages.en]
     languageName = "English"
     languageDirection = "ltr"
@@ -36,6 +38,7 @@ disableKinds = ["taxonomy", "term"]
       faculty = "Faculty of Engineering, Bu-Ali Sina University"
       address = "Department of Computer Engineering, Faculty of Engineering, Bu-Ali Sina University, Hamedan, Iran"
       seminar = "Wednesdays, 14:00 · Network research laboratory"
+      credit = ""
 
 [params]
   demo = true
@@ -43,6 +46,8 @@ disableKinds = ["taxonomy", "term"]
   phone = ""
   github = "https://github.com/"
   map = "https://www.openstreetmap.org/search?query=Bu-Ali%20Sina%20University%20Hamedan"
+  # Link for the footer credit name (a personal site or GitHub profile). Empty shows the name without a link.
+  credit_url = ""
   # Header menu, in order. Each name is a page or section of the site.
   # News, Events, Teaching and Resources are unpublished on purpose (build.render: never in their _index.md).
   nav = ["about", "research", "people", "projects", "publications", "join", "contact"]

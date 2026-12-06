@@ -523,3 +523,7 @@ other = "مهارت‌ها"
 other = "هم‌گروهی‌ها"
 [people_allOnScholar]
 other = "همهٔ انتشارات در Google Scholar"
+
+# footer credit
+[footer_credit]
+other = "طراحی و توسعه:"

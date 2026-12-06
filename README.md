@@ -328,8 +328,9 @@ In `hugo.toml`:
 | --- | --- |
 | `demo` | `true` shows the sample-data banner |
 | `email`, `phone`, `github`, `map` | Contact page, footer, and join buttons. An empty `phone` is hidden |
+| `credit_url` | Link on the footer credit name, such as a personal site or GitHub profile. Empty shows the name without a link |
 | `nav` | Header order. Each name is an existing section |
-| `languages.*.params` | Group name, department, faculty, university, address, and the weekly seminar line |
+| `languages.*.params` | Group name, department, faculty, university, address, the weekly seminar line (events page only), and `credit`: the site designer's name for the footer line «طراحی و توسعه» / "Designed and built by". Empty hides it |
 
 Labels for buttons, roles, and empty states are in `i18n/fa.toml` and `i18n/en.toml`. Add a new key to both files.
 

@@ -523,3 +523,7 @@ other = "Skills"
 other = "Fellow students"
 [people_allOnScholar]
 other = "All publications on Google Scholar"
+
+# footer credit
+[footer_credit]
+other = "Designed and built by"

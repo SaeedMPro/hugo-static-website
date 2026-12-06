@@ -16,5 +16,50 @@
 .home-people .grid + .grid { margin-top: 1.25rem; }
 .home-pubs .section-head { margin-bottom: 1.25rem; }
 
-/* Recent publications */
-.home-pubs__list { padding: 0.5rem 1.75rem; }
+
+/* Hero: a navy band in both colour schemes, with a blurred circuit drawing behind the text.
+   The drawing's hub sits on the side away from the text: right in English, mirrored to the left in Persian. */
+.home-head--night {
+  --focus: var(--night-signal);
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--night); color: var(--on-night); border-bottom-color: var(--night-line);
+}
+.home-head__art {
+  position: absolute; inset: -1.5rem; z-index: -1;
+  background: var(--hero-art) right center / cover no-repeat;
+  filter: blur(2.5px); opacity: 0.6;
+}
+[dir="rtl"] .home-head__art { transform: scaleX(-1); }
+/* Keeps the text side dark enough for the body copy, whatever lies under it. */
+.home-head--night::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to right, var(--night) 0%, color-mix(in srgb, var(--night) 88%, transparent) 42%, color-mix(in srgb, var(--night) 35%, transparent) 75%, color-mix(in srgb, var(--night) 15%, transparent) 100%);
+}
+[dir="rtl"] .home-head--night::after { background: linear-gradient(to left, var(--night) 0%, color-mix(in srgb, var(--night) 88%, transparent) 42%, color-mix(in srgb, var(--night) 35%, transparent) 75%, color-mix(in srgb, var(--night) 15%, transparent) 100%); }
+.home-head--night .wrap { padding-block: 4.5rem 4rem; }
+.home-head--night h1 { color: var(--on-night); }
+.home-head--night .lead { color: var(--on-night-muted); }
+/* Persian justifies cleanly; English stays ragged (justified English opens wide gaps between words). */
+.home-head--night .lead:lang(fa) { text-align: justify; text-justify: inter-word; }
+.home-head--night .actions { margin-top: 1rem; }
+.home-head__join { background: var(--on-night-link); color: var(--night); }
+.home-head__join:hover { background: color-mix(in srgb, var(--on-night-link) 70%, var(--on-night)); color: var(--night); }
+.home-head__about { background: transparent; border-color: var(--on-night-link); color: var(--on-night); }
+.home-head__about:hover { background: color-mix(in srgb, var(--on-night-link) 12%, transparent); color: var(--on-night); }
+/* On narrow screens the text covers the whole band: darken it evenly. */
+@media (max-width: 48rem) {
+  .home-head--night::after, [dir="rtl"] .home-head--night::after { background: color-mix(in srgb, var(--night) 80%, transparent); }
+  .home-head--night .wrap { padding-block: 3rem 2.75rem; }
+}
+@media print {
+  .home-head--night { background: none; color: #000000; }
+  .home-head__art, .home-head--night::after, .home-head--night .actions { display: none; }
+  .home-head--night h1, .home-head--night .lead { color: #000000; }
+}
+
+/* Recent publications: one card per paper, two columns where they fit */
+.home-pubs__grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
+.home-pubs__grid > .pub {
+  padding: 1.25rem 1.5rem 1rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m);
+}

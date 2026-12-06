@@ -193,6 +193,7 @@ people_supervisors = "Supervisors"
 people_graduated = "graduated {{ .Year }}"
 
 # home
+home_aboutLink = "About the group"
 home_recentProjects = "Recent projects"
 
 # projects

@@ -176,3 +176,94 @@
     });
   }
 })();
+
+// Motion (styles in assets/css/sections/motion.css, and home.css for the home page). Nothing runs for
+// prefers-reduced-motion or without IntersectionObserver: the page then stays static and fully visible.
+(function () {
+  'use strict';
+  if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var root = document.documentElement;
+
+  // Facts count up from zero to their value, in the page's digits; the original text is put back at the end.
+  var fmt = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat(root.lang || 'en') : null;
+  function countUp(scope) {
+    if (!fmt) return;
+    scope.querySelectorAll('[data-count]').forEach(function (el) {
+      var n = parseInt(el.getAttribute('data-count'), 10);
+      if (!(n > 0) || el.hasAttribute('data-counted')) return;
+      el.setAttribute('data-counted', '');
+      var final = el.textContent, dur = 200 + Math.min(n, 20) * 15, t0 = 0;
+      function step(t) {
+        if (!t0) t0 = t;
+        var p = Math.min(1, (t - t0) / dur);
+        el.textContent = p < 1 ? fmt.format(Math.round((1 - Math.pow(1 - p, 3)) * n)) : final;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      el.textContent = fmt.format(0);
+      requestAnimationFrame(step);
+    });
+  }
+
+  // Reveal on scroll: blocks marked data-reveal in the templates, plus these, on every page. STAGGER lists reveal
+  // their children one after another. Blocks already on screen at load are shown at once, before .reveal is set,
+  // so nothing flickers.
+  var REVEAL = [
+    '.section-head', '.home-team__label', '.home-alumni',
+    '.people-group-title', '.people-h2', '.people-bio', '.people-thesis', '.people-cvbox', '.people-side',
+    '.research-h2', '.research-prose', '.research-aside', '.projects-prose', '.projects-aside',
+    '.pubs-year__label', '.pg-h2', '.pg-sub', '.pg-intro-text', '.pg-dl', '.pg-map', '.pg-contact-h2', '.pg-contact-note'
+  ];
+  var STAGGER = [
+    '.people-facs', '.people-tiles', '.people-alumni', '.people-cv', '.people-skills', '.people-books', '.people-courses',
+    '.people-pubs', '.research-index > .wrap', '.research-project-rows', '.research-pubs', '.research-members',
+    '.projects-group', '.pubs-year__items', '.pg-labs', '.pg-topics', '.pg-faq', '.pg-steps', '.pg-areas', '.pg-people-list'
+  ];
+  document.querySelectorAll(STAGGER.join(',')).forEach(function (el) { if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', 'stagger'); });
+  var targets = [];
+  document.querySelectorAll('[data-reveal], ' + REVEAL.join(',')).forEach(function (el) {
+    if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '');
+    if (el.getAttribute('data-reveal') === 'stagger') Array.prototype.push.apply(targets, el.children);
+    else targets.push(el);
+  });
+  if (targets.length) {
+    var vh = window.innerHeight;
+    var io = new IntersectionObserver(function (entries) {
+      var k = 0;
+      entries.filter(function (e) { return e.isIntersecting; })
+        .sort(function (a, b) { return a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; })
+        .forEach(function (e) {
+          e.target.style.setProperty('--i', Math.min(k++, 3));
+          e.target.classList.add('is-in');
+          countUp(e.target);
+          io.unobserve(e.target);
+        });
+    }, { rootMargin: '0px', threshold: 0 });
+    targets.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < vh && r.bottom > 0) { el.classList.add('is-in'); countUp(el); } else { io.observe(el); }
+    });
+    root.classList.add('reveal');
+  }
+
+  // Hero: the scene follows a mouse pointer a little, and its animations pause while the hero is off screen.
+  var hero = document.querySelector('[data-hero]');
+  var scene = hero && hero.querySelector('.home-head__scene');
+  if (!scene) return;
+  new IntersectionObserver(function (entries) {
+    hero.classList.toggle('is-off', !entries[0].isIntersecting);
+  }).observe(hero);
+  if (!matchMedia('(pointer: fine)').matches) return;
+  var frame = 0, px = 0, py = 0;
+  function apply() {
+    frame = 0;
+    scene.style.setProperty('--px', px.toFixed(1) + 'px');
+    scene.style.setProperty('--py', py.toFixed(1) + 'px');
+  }
+  hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect();
+    px = ((e.clientX - r.left) / r.width - 0.5) * -28;
+    py = ((e.clientY - r.top) / r.height - 0.5) * -18;
+    if (!frame) frame = requestAnimationFrame(apply);
+  });
+  hero.addEventListener('pointerleave', function () { px = 0; py = 0; if (!frame) frame = requestAnimationFrame(apply); });
+})();

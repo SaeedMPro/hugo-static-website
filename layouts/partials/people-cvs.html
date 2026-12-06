@@ -1,0 +1,12 @@
+{{- /* context: person page. Returns the person's CVs, the current language first: a slice of dict "href" "hreflang"
+  "label" (button text) "short" (CV box row) "en" (true when the label is English text on a Persian page). cv_fa and
+  cv_en are PDFs in static/cv/; the legacy cv field is used only when neither is set. Empty slice: no CV. */ -}}
+{{- $p := . -}}
+{{- $fa := eq site.Language.Lang "fa" -}}
+{{- $byLang := dict -}}
+{{- with $p.Params.cv_fa }}{{ $byLang = merge $byLang (dict "fa" (dict "href" (partial "pages-url.html" .) "hreflang" "fa" "label" (i18n "people_cvFa") "short" (i18n "people_cvFaShort") "en" false)) }}{{ end -}}
+{{- with $p.Params.cv_en }}{{ $byLang = merge $byLang (dict "en" (dict "href" (partial "pages-url.html" .) "hreflang" "en" "label" (i18n "people_cvEn") "short" (i18n "people_cvEnShort") "en" $fa)) }}{{ end -}}
+{{- $res := slice -}}
+{{- range cond $fa (slice "fa" "en") (slice "en" "fa") }}{{ with index $byLang . }}{{ $res = $res | append . }}{{ end }}{{ end -}}
+{{- if not $res }}{{ with $p.Params.cv }}{{ $res = slice (dict "href" (partial "pages-url.html" .) "hreflang" "" "label" (i18n "people_cvAny") "short" (i18n "people_cv") "en" false) }}{{ end }}{{ end -}}
+{{- return $res -}}

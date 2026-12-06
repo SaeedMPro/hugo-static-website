@@ -1,0 +1,10 @@
+{{- /* A person's role in a few words, without years: their title ("Associate Professor, Group Lead"), or their
+  student role ("MSc student", "MSc graduate"). context: person page. Returns "" when nothing fits. */ -}}
+{{- $p := . -}}
+{{- $res := partial "loc.html" (dict "m" $p.Params "k" "title") -}}
+{{- if and (not $res) $p.Params.role -}}
+  {{- $key := printf "%s_%s" (cond (eq $p.Params.status "alumni") "alum" "role") $p.Params.role -}}
+  {{- $res = i18n $key | default "" -}}
+  {{- if and (not $res) (eq $p.Params.role "faculty") }}{{ $res = i18n "deg_faculty" | default "" }}{{ end -}}
+{{- end -}}
+{{- return $res -}}

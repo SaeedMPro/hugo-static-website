@@ -1,55 +1,50 @@
 {{ define "main" }}
-{{- /* Join: lead, requirements, open thesis topics (#topics), common questions, then how to apply (#apply). */ -}}
-{{- $topics := .Params.topics -}}
-<header class="page-head">
-  <div class="wrap">
-    <h1>{{ .Title }}</h1>
-    {{- with .Params.lead }}
-    <p class="lead">{{ . }}</p>
-    {{- end }}
-  </div>
-</header>
+{{- /* Join: requirements, open thesis topics (#topics, each linked to its project), common questions, then how to apply
+  (#apply). Each block shows only when its data exists. */ -}}
+{{ partial "page-head.html" (dict "page" . "kicker" (i18n "nav_join")) }}
 
 {{- with .Content }}
-<div class="section">
+<div class="pg-sec pg-sec--top">
   <div class="wrap"><div class="prose">{{ . }}</div></div>
 </div>
 {{- end }}
 
 {{- with .Params.requirements }}
-<section class="section" aria-labelledby="requirements-title">
-  <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "pages_requirements") "id" "requirements-title") }}
-    <ul class="pg-checks">
-      {{- range . }}
-      <li><span class="tick" aria-hidden="true">{{ partial "icon.html" (dict "name" "check" "size" 18) }}</span><span>{{ . }}</span></li>
+<section class="pg-sec" id="requirements" aria-labelledby="requirements-title">
+  <div class="wrap pg-split">
+    <div class="pg-split-head">
+      <h2 class="pg-h2" id="requirements-title">{{ i18n "pages_requirements" }}</h2>
+      <p class="pg-sub">{{ i18n "pages_requirementsNote" }}</p>
+    </div>
+    <ol class="pg-steps">
+      {{- range $i, $r := . }}
+      <li><span class="pg-num" aria-hidden="true">{{ partial "digits.html" (printf "%02d" (add $i 1)) }}</span><span>{{ $r }}</span></li>
       {{- end }}
-    </ul>
+    </ol>
   </div>
 </section>
 {{- end }}
 
-{{- with $topics }}
-<section class="section" id="topics" aria-labelledby="topics-title">
+{{- with .Params.topics }}
+{{- $linked := 0 }}
+{{- range . }}{{ with .project }}{{ with partial "published.html" (printf "projects/%s" .) }}{{ $linked = add $linked 1 }}{{ end }}{{ end }}{{ end }}
+<section class="pg-sec pg-sec--band" id="topics" aria-labelledby="topics-title">
   <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "pages_openTopics") "id" "topics-title") }}
-    <ul class="grid pg-topics">
+    <h2 class="pg-h2" id="topics-title">{{ i18n "pages_openTopics" }}</h2>
+    {{- if eq $linked (len .) }}
+    <p class="pg-sub">{{ i18n "pages_topicsNote" }}</p>
+    {{- end }}
+    <ul class="pg-topics">
       {{- range . }}
-      {{- $icon := "" }}
-      {{- with .areas }}{{ with site.GetPage (printf "/research/%s" (index . 0)) }}{{ $icon = .Params.icon }}{{ end }}{{ end }}
+      {{- $areas := slice }}
+      {{- range .areas }}{{ with site.GetPage (printf "/research/%s" .) }}{{ $areas = $areas | append .Title }}{{ end }}{{ end }}
       <li class="pg-topic">
-        {{- with $icon }}
-        <span class="icon-tile">{{ partial "icon.html" (dict "name" . "size" 26) }}</span>
+        {{- with $areas }}
+        <p class="pg-topic-areas">{{ delimit . " · " }}</p>
         {{- end }}
-        <div class="body">
-          <h3>{{ .title }}</h3>
-          {{ partial "area-chips.html" (dict "ids" .areas "full" true) }}
-        </div>
-        {{- with .project }}{{ with site.GetPage (printf "/projects/%s" .) }}
-        <div class="foot">
-          <span class="pg-label">{{ i18n "pages_relatedProject" }}</span>
-          <a class="pg-go" href="{{ .RelPermalink }}">{{ .Title }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
-        </div>
+        <h3>{{ .title }}</h3>
+        {{- with .project }}{{ with partial "published.html" (printf "projects/%s" .) }}
+        <p class="pg-topic-project">{{ i18n "pages_relatedProject" }}: <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
         {{- end }}{{ end }}
       </li>
       {{- end }}
@@ -59,14 +54,17 @@
 {{- end }}
 
 {{- with .Params.faq }}
-<section class="section" aria-labelledby="faq-title">
-  <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "pages_faq") "id" "faq-title") }}
+<section class="pg-sec" id="faq" aria-labelledby="faq-title">
+  <div class="wrap pg-split">
+    <div class="pg-split-head">
+      <h2 class="pg-h2" id="faq-title">{{ i18n "pages_faq" }}</h2>
+      <p class="pg-sub">{{ i18n "pages_faqNote" }}</p>
+    </div>
     <div class="pg-faq">
-      {{- range $i, $f := . }}
-      <details{{ if eq $i 0 }} open{{ end }}>
-        <summary><span>{{ $f.q }}</span>{{ partial "icon.html" (dict "name" "chevron-down" "size" 20) }}</summary>
-        <div class="answer">{{ $.RenderString (dict "display" "block") $f.a }}</div>
+      {{- range . }}
+      <details open>
+        <summary>{{ .q }}</summary>
+        <div class="answer">{{ $.RenderString (dict "display" "block") .a }}</div>
       </details>
       {{- end }}
     </div>

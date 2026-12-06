@@ -1,0 +1,12 @@
+{{- /* context: a year or a short date text from a CV entry (book year, award "when"). Persian pages get Persian digits.
+  English pages convert a bare Jalali year (four digits below 1700) to the Gregorian year, as year.html does, and keep
+  a Gregorian year or any other text as written. */ -}}
+{{- $y := printf "%v" . -}}
+{{- $res := $y -}}
+{{- if eq site.Language.Lang "fa" -}}
+  {{- $res = partial "digits.html" $y -}}
+{{- else if findRE `^[0-9]{4}$` $y -}}
+  {{- $n := int $y -}}
+  {{- if lt $n 1700 }}{{ $res = string (add $n 621) }}{{ end -}}
+{{- end -}}
+{{- return $res -}}

@@ -1,0 +1,204 @@
+{{- /* context: faculty person page. The CV page: header band (portrait, name, title, affiliation, interests, buttons), a
+  section nav listing only the sections that exist, the CV sections, and an aside with the CV files, contact details
+  and supervised students. */ -}}
+{{- $p := . -}}
+{{- $pid := .Params.pid -}}
+{{- $fa := eq site.Language.Lang "fa" -}}
+{{- $lang := site.Language.Lang -}}
+{{- $people := site.GetPage "people" -}}
+{{- $cvs := partial "people-cvs.html" . -}}
+
+{{- /* Affiliation line from the site params: department, faculty (which names the university). */ -}}
+{{- $affil := slice -}}
+{{- with site.Params.department }}{{ $affil = $affil | append . }}{{ end -}}
+{{- with site.Params.faculty | default site.Params.university }}{{ $affil = $affil | append . }}{{ end -}}
+
+{{- /* Sections, each computed first so that the nav lists only those with data. */ -}}
+{{- $education := partial "people-entries.html" .Params.education -}}
+{{- $positions := partial "people-entries.html" .Params.positions -}}
+{{- $awards := partial "people-entries.html" .Params.awards -}}
+{{- $books := slice -}}
+{{- $covers := false -}}
+{{- range .Params.books -}}
+  {{- if reflect.IsMap . -}}
+    {{- $title := index . (printf "title_%s" $lang) | default "" -}}
+    {{- if $title -}}
+      {{- $where := slice -}}
+      {{- with index . (printf "kind_%s" $lang) }}{{ $where = $where | append . }}{{ end -}}
+      {{- with index . (printf "publisher_%s" $lang) }}{{ $where = $where | append . }}{{ end -}}
+      {{- $year := "" }}{{ with .year }}{{ $year = partial "people-year.html" . }}{{ end -}}
+      {{- $href := "" }}{{ with .url }}{{ $href = partial "pages-url.html" . }}{{ end -}}
+      {{- $cover := "" }}{{ with .cover }}{{ $cover = partial "pages-url.html" . }}{{ $covers = true }}{{ end -}}
+      {{- $books = $books | append (dict "what" $title "when" $year "where" (delimit $where " · ") "href" $href "cover" $cover "kind" (index . (printf "kind_%s" $lang) | default "") "publisher" (index . (printf "publisher_%s" $lang) | default "")) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $courses := where (site.Data.courses | default slice) "instructors" "intersect" (slice $pid) -}}
+{{- $teachHref := "" }}{{ with partial "published.html" "teaching" }}{{ $teachHref = .RelPermalink }}{{ end -}}
+{{- $pubs := sort (where (site.Data.publications | default slice) "authors" "intersect" (slice $pid)) "year" "desc" -}}
+{{- $students := slice -}}
+{{- with $people -}}
+  {{- $mine := where .Pages "Params.advisors" "intersect" (slice $pid) -}}
+  {{- $now := where $mine "Params.status" "ne" "alumni" -}}
+  {{- range $role := slice "postdoc" "phd" "msc" "bsc" "staff" -}}
+    {{- range (where $now "Params.role" $role).ByWeight }}{{ $students = $students | append . }}{{ end -}}
+  {{- end -}}
+  {{- range sort (where $mine "Params.status" "alumni").ByWeight "Params.end_year" "desc" }}{{ $students = $students | append . }}{{ end -}}
+{{- end -}}
+
+{{- $secs := slice -}}
+{{- if .Content }}{{ $secs = $secs | append (dict "id" "about" "label" (i18n "people_about")) }}{{ end -}}
+{{- if $education }}{{ $secs = $secs | append (dict "id" "education" "label" (i18n "people_education")) }}{{ end -}}
+{{- if $positions }}{{ $secs = $secs | append (dict "id" "positions" "label" (i18n "people_positionsShort")) }}{{ end -}}
+{{- if $books }}{{ $secs = $secs | append (dict "id" "books" "label" (i18n "people_books")) }}{{ end -}}
+{{- if $courses }}{{ $secs = $secs | append (dict "id" "teaching" "label" (i18n "people_teaching")) }}{{ end -}}
+{{- if $awards }}{{ $secs = $secs | append (dict "id" "awards" "label" (i18n "people_awardsShort")) }}{{ end -}}
+{{- if $pubs }}{{ $secs = $secs | append (dict "id" "publications" "label" (i18n "publications")) }}{{ end -}}
+{{- if $students }}{{ $secs = $secs | append (dict "id" "students" "label" (i18n "students")) }}{{ end -}}
+{{- $office := partial "loc.html" (dict "m" .Params "k" "office") -}}
+{{- $hasAside := or $cvs .Params.email .Params.phone $office $students -}}
+{{- $hasMain := or .Content $education $positions $books $courses $awards $pubs }}
+
+<header class="people-band">
+  <div class="wrap">
+    {{- with $people }}
+    {{ partial "crumbs.html" (dict "items" (slice site.Home .) "current" $p.Title) }}
+    {{- end }}
+    <div class="people-id">
+      {{ partial "portrait.html" (dict "page" . "class" "people-port people-port--fac" "eager" true) }}
+      <div class="people-idbody">
+        <p class="people-kicker">{{ i18n "deg_faculty" }}</p>
+        <h1>{{ .Title }}</h1>
+        {{- with partial "loc.html" (dict "m" .Params "k" "title") }}
+        <p class="people-title">{{ . }}</p>
+        {{- end }}
+        {{- with $affil }}
+        <p class="people-affil">{{ delimit . (cond $fa "، " ", ") }}</p>
+        {{- end }}
+        {{- with partial "loc.html" (dict "m" .Params "k" "interests") }}
+        <p class="people-interests">{{ delimit . " · " }}</p>
+        {{- end }}
+        {{ partial "people-buttons.html" (dict "page" . "cvs" $cvs) }}
+      </div>
+    </div>
+  </div>
+  {{- if gt (len $secs) 1 }}
+  <nav class="people-tabs" aria-label="{{ i18n "people_onThisPage" }}" data-people-tabs>
+    <div class="wrap">
+      <ul>
+        {{- range $secs }}
+        <li><a href="#{{ .id }}">{{ .label }}</a></li>
+        {{- end }}
+      </ul>
+    </div>
+  </nav>
+  {{- end }}
+</header>
+
+{{- if or $hasMain $hasAside }}
+<div class="wrap people-layout">
+  {{- if $hasMain }}
+  <div class="people-main">
+    {{- with .Content }}
+    <section class="people-sec" id="about" aria-labelledby="about-title">
+      <h2 class="people-h2" id="about-title">{{ i18n "people_about" }}</h2>
+      <div class="prose people-bio">{{ . }}</div>
+    </section>
+    {{- end }}
+
+    {{- with $education }}
+    <section class="people-sec" id="education" aria-labelledby="education-title">
+      <h2 class="people-h2" id="education-title">{{ i18n "people_education" }}</h2>
+      {{ partial "people-rows.html" . }}
+    </section>
+    {{- end }}
+
+    {{- with $positions }}
+    <section class="people-sec" id="positions" aria-labelledby="positions-title">
+      <h2 class="people-h2" id="positions-title">{{ i18n "people_positions" }}</h2>
+      {{ partial "people-rows.html" . }}
+    </section>
+    {{- end }}
+
+    {{- with $books }}
+    <section class="people-sec" id="books" aria-labelledby="books-title">
+      <h2 class="people-h2" id="books-title">{{ i18n "people_books" }}</h2>
+      {{- if $covers }}
+      {{- /* At least one book has a cover image: a grid of covers; a book without one is a text entry in the grid. */}}
+      <ul class="people-books">
+        {{- range . }}
+        <li class="people-book{{ if not .cover }} people-book--text{{ end }}">
+          {{- with .cover }}<img src="{{ . }}" alt="" loading="lazy" decoding="async">{{ end }}
+          {{- with .kind }}<p class="people-book-kind">{{ . }}</p>{{ end }}
+          <h3>{{ with .href }}<a href="{{ . }}">{{ end }}{{ .what }}{{ if .href }}</a>{{ end }}</h3>
+          {{- $pub := slice }}{{ with .publisher }}{{ $pub = $pub | append . }}{{ end }}{{ with .when }}{{ $pub = $pub | append . }}{{ end }}
+          {{- with $pub }}<p class="people-book-pub">{{ delimit . " · " }}</p>{{ end }}
+        </li>
+        {{- end }}
+      </ul>
+      {{- else }}
+      {{ partial "people-rows.html" . }}
+      {{- end }}
+    </section>
+    {{- end }}
+
+    {{- with $courses }}
+    <section class="people-sec" id="teaching" aria-labelledby="teaching-title">
+      <h2 class="people-h2" id="teaching-title">{{ i18n "people_teaching" }}</h2>
+      <ul class="people-courses">
+        {{- range . }}
+        {{- $title := partial "loc.html" (dict "m" . "k" "title") }}
+        {{- $href := .url | default $teachHref }}
+        {{- if $title }}
+        <li>
+          <span class="t">{{ with $href }}<a href="{{ partial "pages-url.html" . }}">{{ $title }}</a>{{ else }}{{ $title }}{{ end }}</span>
+          {{- if in (slice "msc" "phd" "bsc") .level }}<span class="l">{{ i18n (printf "people_level_%s" .level) }}</span>{{ end }}
+        </li>
+        {{- end }}
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+
+    {{- with $awards }}
+    <section class="people-sec" id="awards" aria-labelledby="awards-title">
+      <h2 class="people-h2" id="awards-title">{{ i18n "people_awards" }}</h2>
+      {{ partial "people-rows.html" . }}
+    </section>
+    {{- end }}
+
+    {{- with $pubs }}
+    <section class="people-sec" id="publications" aria-labelledby="publications-title">
+      <h2 class="people-h2" id="publications-title">{{ i18n "publications" }}</h2>
+      <div class="people-pubs">
+        {{- range . }}
+        {{ partial "pub-item.html" (dict "pub" .) }}
+        {{- end }}
+      </div>
+      {{- with $p.Params.scholar }}
+      <a class="people-more" href="{{ . }}">{{ i18n "people_allOnScholar" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+      {{- end }}
+    </section>
+    {{- end }}
+  </div>
+  {{- end }}
+
+  {{- if $hasAside }}
+  <aside class="people-aside" aria-label="{{ i18n "people_details" }}">
+    {{ partial "people-cvbox.html" (dict "page" . "cvs" $cvs) }}
+    {{ partial "people-contact.html" . }}
+    {{- with $students }}
+    <section class="people-side" id="students" aria-labelledby="students-title">
+      <h2 id="students-title">{{ i18n "people_supervised" }}</h2>
+      <ul class="people-names">
+        {{- range . }}
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ with partial "people-role-short.html" . }}<span>{{ . }}</span>{{ end }}</li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </aside>
+  {{- end }}
+</div>
+{{- end }}
+{{- /**/ -}}

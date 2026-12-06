@@ -1,0 +1,14 @@
+{{- /* context: slice of dict "when" "what" "where" "href" (from people-entries.html, or books). One CV row each: the
+  date in the start column, the entry and its place beside it. */ -}}
+<ul class="people-cv">
+  {{- range $r := . }}
+  <li class="people-cv-row">
+    {{- with $r.when }}<span class="people-when">{{ . }}</span>{{ else }}<span class="people-when" aria-hidden="true"></span>{{ end }}
+    <span class="people-what">
+      <span class="t">{{ with $r.href }}<a href="{{ . }}">{{ $r.what }}</a>{{ else }}{{ $r.what }}{{ end }}</span>
+      {{- with $r.where }}<span class="w">{{ . }}</span>{{ end }}
+    </span>
+  </li>
+  {{- end }}
+</ul>
+{{- /**/ -}}

@@ -11,7 +11,7 @@ resources = "Resources"
 contact = "Contact"
 search = "Search"
 nav_about = "About"
-nav_join = "Joining the group"
+nav_join = "Join"
 nav_research = "Research"
 nav_people = "People"
 nav_projects = "Projects"
@@ -360,3 +360,170 @@ filter_other_talk = "سخنرانی"
 [membersCount]
 one = "{{ .Count }} member"
 other = "{{ .Count }} members"
+
+# pages redesign
+[pages_intro]
+other = "Overview"
+[pages_labsNote]
+other = "Where the group’s theses and projects are carried out."
+[pages_remoteAccess]
+other = "Remote access"
+[pages_labWebsite]
+other = "Testbed website"
+[pages_facultyCount]
+one = "{{ .Count }} faculty member"
+other = "{{ .Count }} faculty members"
+[pages_areasCount]
+one = "{{ .Count }} area"
+other = "{{ .Count }} areas"
+[pages_hours]
+other = "Office hours"
+[pages_requirementsNote]
+other = "What you should know before starting a thesis."
+[pages_topicsNote]
+other = "Each topic belongs to a current project of the group."
+[pages_faqNote]
+other = "Answers to the questions we are asked most often."
+[pages_groupEmail]
+other = "Group email"
+[pages_joinNote]
+other = "To join the group, see the {{ .Link }}."
+[pages_joinLink]
+other = "joining page"
+
+# pubs redesign
+[pubs_bibAll]
+other = "Download all as BibTeX"
+[pubs_noResultsShort]
+other = "No results"
+[pubs_noResultsHint]
+other = "Check the spelling, try a shorter word, or start from one of these pages:"
+[pubs_kindProject]
+other = "Project"
+[pubs_kindNews]
+other = "News"
+[pubs_kindEvent]
+other = "Event"
+[pubs_kindPage]
+other = "Page"
+
+# research redesign
+[research_areaPage]
+other = "Area page"
+[research_toolsTitle]
+other = "Tools and testbeds"
+[research_toolsText]
+other = "Most of the group’s research is built and tested on these platforms."
+[research_remoteLab]
+other = "The group has remote access to an IoT laboratory in France, where it runs its simulations and experiments."
+[research_labsNote]
+other = "The labs and testbeds are described on the {{ .Link }}."
+[research_labsLink]
+other = "About page"
+[research_kicker]
+other = "{{ .N }} · Research area"
+[research_areaPubs]
+other = "Publications in this area"
+[research_activeMembers]
+other = "Active members in this area"
+[research_otherAreas]
+other = "Other areas"
+[projects_doneTitle]
+other = "Completed projects"
+[projects_page]
+other = "Project page"
+[projects_description]
+other = "Project description"
+
+# home redesign
+[home_faculty]
+other = "Faculty of Engineering"
+[home_city]
+other = "Hamedan"
+[home_admitLabel]
+other = "Admissions"
+[home_admitText]
+other = "MSc and PhD students in all {{ .N }} research areas"
+[home_aboutTitle]
+other = "A research group at {{ .University }}"
+[home_aboutText]
+other = "MCTN is a small group of faculty members and graduate students who work on shared projects. MSc and PhD students carry out their theses in the network research laboratory and on Mininet, ONOS and BMv2, and run their Internet of Things simulations and experiments remotely on a testbed in France."
+[home_factFaculty]
+one = "faculty member"
+other = "faculty members"
+[home_factProjects]
+one = "active project"
+other = "active projects"
+[home_factAreas]
+one = "research area"
+other = "research areas"
+[home_aboutMore]
+other = "More about the group"
+[home_labsTitle]
+other = "Labs and testbeds"
+[home_labsLink]
+other = "Labs on the About page"
+[home_team]
+other = "Group members"
+[home_cv]
+other = "CV"
+[home_joinButton]
+other = "How to join and open topics"
+
+# people redesign
+[people_about]
+other = "About"
+[people_education]
+other = "Education"
+[people_positions]
+other = "Positions"
+[people_positionsShort]
+other = "Positions"
+[people_books]
+other = "Books"
+[people_teaching]
+other = "Teaching"
+[people_awards]
+other = "Awards and memberships"
+[people_awardsShort]
+other = "Awards"
+[people_supervised]
+other = "Supervised students"
+[people_cv]
+other = "CV"
+[people_cvFa]
+other = "Persian CV (PDF)"
+[people_cvEn]
+other = "English CV (PDF)"
+[people_cvAny]
+other = "CV (PDF)"
+[people_cvFaShort]
+other = "Persian"
+[people_cvEnShort]
+other = "English"
+[people_cvOf]
+other = "CV of {{ .Name }} (PDF)"
+[people_scholarOf]
+other = "{{ .Name }} on Google Scholar"
+[people_updated]
+other = "Last updated: {{ .Date }}"
+[people_since]
+other = "Since {{ .Year }}"
+[people_thesis_phd]
+other = "PhD thesis"
+[people_thesis_msc]
+other = "MSc thesis"
+[people_thesis_bsc]
+other = "BSc project"
+[people_inProgress]
+other = "in progress"
+[people_defended]
+other = "defended"
+[people_defendedIn]
+other = "defended in {{ .Year }}"
+[people_skills]
+other = "Skills"
+[people_groupmates]
+other = "Fellow students"
+[people_allOnScholar]
+other = "All publications on Google Scholar"

@@ -11,6 +11,8 @@
   var summary = root.querySelector('[data-srch-summary]');
   var pills = root.querySelector('[data-srch-pills]');
   var results = root.querySelector('[data-srch-results]');
+  var empty = root.querySelector('[data-srch-empty]');
+  var tips = root.querySelector('[data-srch-tips]');
   if (!form || !input || !summary || !pills || !results) return;
 
   // Matching comes from site.js (Persian-aware: one spelling per letter, joined words); without it, plain lower case.
@@ -22,11 +24,12 @@
   var pageLang = document.documentElement.lang || 'en';
   var numbers = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat(pageLang) : null;
   var arabicScript = /[\u0600-\u06FF]/;
+  var normalise = (window.MCTN && window.MCTN.norm) || function (s) { return String(s || '').toLowerCase().trim(); };
 
   // Result types in display order, each with its group <template>.
   var groups = [];
   root.querySelectorAll('template[data-srch-group]').forEach(function (t) {
-    groups.push({ type: t.getAttribute('data-srch-group'), label: t.getAttribute('data-label') || '', item: t.getAttribute('data-item'), tpl: t });
+    groups.push({ type: t.getAttribute('data-srch-group'), label: t.getAttribute('data-label') || '', item: t.getAttribute('data-item'), kind: t.getAttribute('data-kind') || '', tpl: t });
   });
   var items = {};
   root.querySelectorAll('template[data-srch-item]').forEach(function (t) { items[t.getAttribute('data-srch-item')] = t; });
@@ -34,6 +37,7 @@
   var index = null;      // [{ e: entry, i: position, head: title + alt, all: everything; both prepared for matching }]
   var loading = null;    // pending fetch
   var lastQuery = null;
+  var terms = [];        // the words of the current query, normalised, for marking them in the results
   var hitsByType = {};
   var current = 'all';
   var timer = 0;
@@ -91,22 +95,95 @@
     }
   }
 
-  function renderItem(kind, e) {
-    var tpl = items[kind] || items.row;
+  // Where the query's words are in a text: [start, end) ranges of the original text, merged. The text is normalised
+  // one character at a time as site.js does (so ي finds ی and a diacritic is skipped), keeping each normalised
+  // character's original position; a Persian word is also looked for with the spaces left out, as site.js matches it.
+  function ranges(text) {
+    var flat = '', at = [], joined = '', jat = [], found = [];
+    for (var i = 0; i < text.length; i++) {
+      var wide = /[\uD800-\uDBFF]/.test(text[i]) && i + 1 < text.length;
+      var ch = wide ? text.substr(i, 2) : text[i];
+      var n = /[\s\u200C]/.test(ch) ? ' ' : normalise(ch);
+      for (var k = 0; k < n.length; k++) {
+        flat += n[k]; at.push([i, i + ch.length]);
+        if (n[k] !== ' ') { joined += n[k]; jat.push([i, i + ch.length]); }
+      }
+      if (wide) i++;
+    }
+    function find(hay, pos, word) {
+      var hit = false;
+      for (var from = 0, x; (x = hay.indexOf(word, from)) !== -1; from = x + word.length) {
+        found.push([pos[x][0], pos[x + word.length - 1][1]]);
+        hit = true;
+      }
+      return hit;
+    }
+    terms.forEach(function (word) {
+      if (!find(flat, at, word) && arabicScript.test(word)) find(joined, jat, word);
+    });
+    found.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    found.forEach(function (r) {
+      var last = merged[merged.length - 1];
+      if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice());
+    });
+    return merged;
+  }
+
+  // The text into el, with the query's words in <mark>.
+  function fillMarked(el, text) {
+    var pos = 0;
+    ranges(text).forEach(function (r) {
+      if (r[0] > pos) el.appendChild(document.createTextNode(text.slice(pos, r[0])));
+      var mark = document.createElement('mark');
+      mark.textContent = text.slice(r[0], r[1]);
+      el.appendChild(mark);
+      pos = r[1];
+    });
+    if (pos < text.length) el.appendChild(document.createTextNode(text.slice(pos)));
+  }
+
+  function renderItem(g, e) {
+    var tpl = items[g.item] || items.row;
     var node = tpl.content.firstElementChild.cloneNode(true);
     var title = node.querySelector('[data-slot="title"]');
     var link = document.createElement('a');
     link.setAttribute('href', e.url);
     if (title.getAttribute('data-link')) link.className = title.getAttribute('data-link');
-    link.textContent = e.title;
+    fillMarked(link, e.title);
     title.appendChild(link);
     markLanguage(title, e.title);
     var text = node.querySelector('[data-slot="text"]');
-    if (e.text) {
-      text.textContent = e.text;
-      markLanguage(text, e.text);
-    } else {
-      text.remove();
+    if (text) {
+      if (e.text) {
+        fillMarked(text, e.text);
+        markLanguage(text, e.text);
+      } else {
+        text.remove();
+      }
+    }
+    var meta = node.querySelector('[data-slot="meta"]');
+    if (meta) {
+      if (e.meta) {
+        meta.textContent = e.meta;
+        markLanguage(meta, e.meta);
+      } else {
+        meta.remove();
+      }
+    }
+    var kind = node.querySelector('[data-slot="kind"]');
+    if (kind) {
+      if (g.kind) kind.textContent = g.kind; else kind.remove();
+    }
+    var photo = node.querySelector('[data-slot="photo"]');
+    if (photo && typeof e.photo === 'string' && /^(\/|https?:)/.test(e.photo)) {
+      var img = document.createElement('img');
+      img.setAttribute('src', e.photo);
+      img.setAttribute('alt', '');
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+      photo.textContent = '';
+      photo.appendChild(img);
     }
     return node;
   }
@@ -118,7 +195,7 @@
     section.setAttribute('aria-labelledby', heading.id);
     section.querySelector('[data-slot="count"]').textContent = num(list.length);
     var box = section.querySelector('[data-slot="items"]');
-    list.forEach(function (e) { box.appendChild(renderItem(g.item, e)); });
+    list.forEach(function (e) { box.appendChild(renderItem(g, e)); });
     return section;
   }
 
@@ -137,17 +214,22 @@
     b.setAttribute('data-type', type);
     b.setAttribute('aria-pressed', type === current ? 'true' : 'false');
     b.setAttribute('aria-controls', results.id);
-    var name = document.createElement('span');
-    name.textContent = label;
     var n = document.createElement('span');
     n.className = 'count';
     n.textContent = num(count);
-    b.appendChild(name);
+    b.appendChild(document.createTextNode(label + ' '));
     b.appendChild(n);
     return b;
   }
 
+  // What shows under the box: the tips while it is empty, else the results or the no-results note.
+  function show(state) {
+    if (tips) tips.hidden = state !== 'idle';
+    if (empty) empty.hidden = state !== 'none';
+  }
+
   function render(q) {
+    terms = match.words(q);
     var hits = search(q);
     hitsByType = {};
     hits.forEach(function (e) { (hitsByType[e.type] = hitsByType[e.type] || []).push(e); });
@@ -161,8 +243,11 @@
       summary.appendChild(strong);
       summary.appendChild(document.createTextNode(' ' + fill(str('for'), hits.length, q)));
     } else {
-      summary.textContent = fill(str('none'), 0, q);
+      summary.textContent = fill(str('none-short') || str('none'), 0, q);
+      var heading = empty && empty.querySelector('[data-slot="query"]');
+      if (heading) heading.textContent = fill(str('none'), 0, q);
     }
+    show(hits.length ? 'results' : 'none');
 
     pills.textContent = '';
     if (present.length) {
@@ -173,7 +258,8 @@
     renderGroups();
   }
 
-  function clear() {
+  function clear(state) {
+    show(state || 'idle');
     hitsByType = {};
     summary.textContent = '';
     pills.textContent = '';
@@ -210,11 +296,12 @@
     remember(q);
     if (!q) { clear(); return; }
     if (index) { render(q); return; }
+    clear('loading');
     summary.textContent = str('loading');
     load().then(function () {
       if (lastQuery === q) render(q);
     }, function () {
-      if (lastQuery === q) { clear(); summary.textContent = str('error'); lastQuery = null; }
+      if (lastQuery === q) { clear('error'); summary.textContent = str('error'); lastQuery = null; }
     });
   }
 
@@ -242,5 +329,7 @@
   if (initial) {
     input.value = initial;
     run(initial);
+  } else {
+    show('idle');
   }
 })();

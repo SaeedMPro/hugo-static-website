@@ -1,0 +1,11 @@
+{{- /* context: dict "page" person page, "class" extra classes that size the box, "eager" true above the fold.
+  The person's photo, or the default silhouette. Decorative: the name is always next to it. */ -}}
+{{- $p := .page -}}
+<span class="portrait{{ with .class }} {{ . }}{{ end }}" aria-hidden="true">
+{{- with $p.Params.photo -}}
+<img src="{{ partial "pages-url.html" . }}" alt=""{{ if not $.eager }} loading="lazy"{{ end }} decoding="async">
+{{- else -}}
+{{- partial "silhouette.html" . -}}
+{{- end -}}
+</span>
+{{- /**/ -}}

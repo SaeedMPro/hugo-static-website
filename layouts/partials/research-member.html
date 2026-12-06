@@ -1,0 +1,12 @@
+{{- /* One person as a link row: photo or silhouette, name, role. context: dict "page" person page "size" 56|72. */ -}}
+{{- $p := .page -}}
+<a class="research-member" href="{{ $p.RelPermalink }}">
+  {{ partial "avatar.html" (dict "page" $p "size" (.size | default 56)) }}
+  <span class="text">
+    <span class="name">{{ $p.Title }}</span>
+    {{- with partial "research-role.html" $p }}
+    <span class="role">{{ . }}</span>
+    {{- end }}
+  </span>
+</a>
+{{- /**/ -}}

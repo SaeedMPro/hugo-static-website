@@ -1,68 +1,78 @@
 {{ define "main" }}
+{{- $p := . -}}
 {{- $id := .Params.pid -}}
 {{- $rel := partial "research-relations.html" . -}}
 {{- $summary := partial "loc.html" (dict "m" .Params "k" "summary") -}}
 {{- $topics := partial "loc.html" (dict "m" .Params "k" "topics") -}}
-{{- $tools := .Params.tools -}}
+
+{{- /* Tools: the area's {name, url} entries. */ -}}
+{{- $tools := slice -}}
+{{- range .Params.tools }}{{ if .name }}{{ $tools = $tools | append (dict "text" .name "href" (.url | default "")) }}{{ end }}{{ end -}}
+
+{{- /* This area's place among the areas (for the kicker), and the other areas. */ -}}
+{{- $n := 0 -}}
 {{- $others := slice -}}
-{{- with .Parent }}{{ $others = where .Pages.ByWeight "Params.pid" "ne" $id }}{{ end -}}
-{{- $projectsHref := "" }}{{ with site.GetPage "projects" }}{{ $projectsHref = .RelPermalink }}{{ end -}}
-{{- $pubsHref := "" }}{{ with site.GetPage "publications" }}{{ $pubsHref = .RelPermalink }}{{ end -}}
-{{- $join := site.GetPage "join" -}}
+{{- $parents := slice -}}
+{{- with .Parent -}}
+  {{- $parents = slice . -}}
+  {{- range $i, $a := .Pages.ByWeight }}{{ if eq $a.Params.pid $id }}{{ $n = add $i 1 }}{{ else }}{{ $others = $others | append (dict "text" $a.Title "href" $a.RelPermalink) }}{{ end }}{{ end -}}
+{{- end -}}
+{{- $kicker := "" -}}
+{{- if $n }}{{ $kicker = i18n "research_kicker" (dict "N" (partial "digits.html" (printf "%02d" $n))) }}{{ end -}}
+
+{{- /* A one-paragraph body joins the summary in the lead, as drawn; a longer body opens the main column. */ -}}
 {{- $body := trim (string .Content) " \t\r\n" -}}
-{{- $hasMain := or $topics $rel.projects $rel.pubs -}}
-{{- $hasAside := or $rel.people $others $tools -}}
-<header class="page-head">
-  <div class="wrap">
-    {{- with .Parent }}
-    {{ partial "crumbs.html" (dict "items" (slice .) "current" $.Title) }}
-    {{- end }}
-    <div class="research-title">
-      <span class="icon-tile">{{ partial "icon.html" (dict "name" (.Params.icon | default "sdn") "size" 26) }}</span>
-      <h1>{{ .Title }}</h1>
-    </div>
-    {{- /* A one-paragraph body joins the summary in a single lead paragraph; anything longer follows it. */}}
-    {{- if and $summary (strings.HasPrefix $body "<p>") (strings.HasSuffix $body "</p>") (eq (strings.Count "<p>" $body) 1) }}
-    <p class="lead">{{ $summary }} {{ strings.TrimSuffix "</p>" (strings.TrimPrefix "<p>" $body) | safeHTML }}</p>
-    {{- else }}
-    {{- with $summary }}
-    <p class="lead">{{ . }}</p>
-    {{- end }}
-    {{- with $body }}
-    <div class="lead research-body">{{ . | safeHTML }}</div>
-    {{- end }}
-    {{- end }}
-  </div>
-</header>
+{{- $lead := $summary -}}
+{{- $rest := "" -}}
+{{- if and (strings.HasPrefix $body "<p>") (strings.HasSuffix $body "</p>") (eq (strings.Count "<p>" $body) 1) -}}
+  {{- $inner := strings.TrimSuffix "</p>" (strings.TrimPrefix "<p>" $body) -}}
+  {{- $lead = cond (ne $summary "") (printf "%s %s" (htmlEscape $summary) $inner) $inner | safeHTML -}}
+{{- else -}}
+  {{- $rest = $body -}}
+{{- end -}}
+
+{{- $hasMain := or $rest $topics $rel.projects $rel.pubs -}}
+{{- $hasAside := or $rel.current $tools $others -}}
+{{ partial "page-head.html" (dict "page" . "kicker" $kicker "parents" $parents "lead" $lead) }}
 {{- if or $hasMain $hasAside }}
-<div class="section{{ if not $join }} section--end{{ end }}">
+<div class="research-page">
   <div class="wrap split">
     {{- if $hasMain }}
     <div class="main research-main">
+      {{- with $rest }}
+      <div class="prose research-prose">{{ . | safeHTML }}</div>
+      {{- end }}
       {{- with $topics }}
       <section aria-labelledby="area-topics">
-        {{ partial "section-head.html" (dict "title" (i18n "research_workOn") "id" "area-topics") }}
-        <ul class="research-worklist">
-          {{- range . }}
-          <li>{{ . }}</li>
+        <h2 class="research-h2" id="area-topics">{{ i18n "research_topics" }}</h2>
+        <ol class="research-numbered">
+          {{- range $i, $t := . }}
+          <li><span class="n" aria-hidden="true">{{ partial "digits.html" (printf "%02d" (add $i 1)) }}</span><span>{{ $t }}</span></li>
           {{- end }}
-        </ul>
+        </ol>
       </section>
       {{- end }}
       {{- with $rel.projects }}
       <section aria-labelledby="area-projects">
-        {{ partial "section-head.html" (dict "title" (i18n "projects") "id" "area-projects" "href" $projectsHref "link" (i18n "allProjects")) }}
-        <div class="research-projects">
+        <h2 class="research-h2" id="area-projects">{{ i18n "projects" }}</h2>
+        <div class="research-project-rows">
           {{- range . }}
-          {{ partial "project-card.html" . }}
+          {{- $active := eq .Params.status "active" }}
+          <article class="research-project" aria-labelledby="area-project-{{ .Params.pid }}">
+            <p class="research-status{{ if $active }} is-active{{ end }}">{{ i18n (cond $active "status_active" "status_done") }}</p>
+            <h3 id="area-project-{{ .Params.pid }}"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+            {{- with partial "loc.html" (dict "m" .Params "k" "summary") }}
+            <p class="research-project-text">{{ . }}</p>
+            {{- end }}
+          </article>
           {{- end }}
         </div>
       </section>
       {{- end }}
       {{- with $rel.pubs }}
       <section aria-labelledby="area-pubs">
-        {{ partial "section-head.html" (dict "title" (i18n "publications") "id" "area-pubs" "href" $pubsHref "link" (i18n "allPubs")) }}
-        <div class="list-card">
+        <h2 class="research-h2" id="area-pubs">{{ i18n "research_areaPubs" }}</h2>
+        <div class="research-pubs">
           {{- range . }}
           {{ partial "pub-item.html" (dict "pub" .) }}
           {{- end }}
@@ -73,69 +83,33 @@
     {{- end }}
     {{- if $hasAside }}
     <aside class="aside research-aside" aria-label="{{ i18n "research_details" }}">
-      {{- with $rel.people }}
+      {{- with $rel.current }}
       <section aria-labelledby="area-people">
-        <h2 id="area-people">{{ i18n "research_people" }}</h2>
-        <div class="research-people">
+        <h2 id="area-people">{{ i18n "research_activeMembers" }}</h2>
+        <ul class="research-members">
           {{- range . }}
-          {{ partial "person-card.html" (dict "page" . "variant" "compact") }}
-          {{- end }}
-        </div>
-      </section>
-      {{- end }}
-      {{- with $others }}
-      <section aria-labelledby="area-related">
-        <h2 id="area-related">{{ i18n "research_related" }}</h2>
-        <ul class="research-rows">
-          {{- range . }}
-          <li>
-            <a href="{{ .RelPermalink }}">
-              <span class="icon-tile">{{ partial "icon.html" (dict "name" (.Params.icon | default "sdn") "size" 18) }}</span>
-              <span class="text"><span class="name">{{ .Title }}</span>{{ with partial "loc.html" (dict "m" .Params "k" "summary") }}<span class="desc">{{ . }}</span>{{ end }}</span>
-              {{ partial "icon.html" (dict "name" "arrow" "size" 18) }}
-            </a>
-          </li>
+          <li>{{ partial "research-member.html" (dict "page" . "size" 56) }}</li>
           {{- end }}
         </ul>
       </section>
       {{- end }}
       {{- with $tools }}
       <section aria-labelledby="area-tools">
-        <h2 id="area-tools">{{ i18n "research_tools" }}</h2>
-        <ul class="research-rows">
-          {{- range . }}
-          {{- $note := partial "research-tool-note.html" . }}
-          <li>
-            {{- if .url }}
-            <a href="{{ .url }}">
-              <span class="text"><span class="name">{{ .name }}</span>{{ with $note }}<span class="desc">{{ . }}</span>{{ end }}</span>
-              {{ partial "icon.html" (dict "name" "external" "size" 16) }}
-            </a>
-            {{- else }}
-            <span class="row"><span class="text"><span class="name">{{ .name }}</span>{{ with $note }}<span class="desc">{{ . }}</span>{{ end }}</span></span>
-            {{- end }}
-          </li>
-          {{- end }}
-        </ul>
+        <h2 id="area-tools">{{ i18n "tools" }}</h2>
+        {{ partial "research-links.html" (dict "items" . "sep" "dot" "tools" true) }}
+      </section>
+      {{- end }}
+      {{- with $others }}
+      <section aria-labelledby="area-others">
+        <h2 id="area-others">{{ i18n "research_otherAreas" }}</h2>
+        {{ partial "research-links.html" (dict "items" . "sep" "dot") }}
       </section>
       {{- end }}
     </aside>
     {{- end }}
   </div>
 </div>
-{{- end }}
-{{- with $join }}
-<section class="section section--end" aria-labelledby="area-thesis">
-  <div class="wrap">
-    <div class="panel research-thesis">
-      <span class="icon-tile">{{ partial "icon.html" (dict "name" "scholar" "size" 26) }}</span>
-      <div class="text">
-        <h2 id="area-thesis">{{ i18n "research_thesisTitle" (dict "Name" (partial "research-inline-name.html" $)) }}</h2>
-        <p>{{ i18n "research_thesisText" }}</p>
-      </div>
-      <a class="btn btn--primary" href="{{ .RelPermalink }}#topics">{{ i18n "pages_openTopics" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
-    </div>
-  </div>
-</section>
+{{- else }}
+<div class="section--end"></div>
 {{- end }}
 {{ end }}

@@ -1,0 +1,14 @@
+{{- /* context: person page. The short line under a student's name on the people list (string): the entry year, and for
+  PhD students the supervisor ("ورودی ۱۴۰۱ · استاد راهنما: …"). With neither, the degree. */ -}}
+{{- $p := . -}}
+{{- $fa := eq site.Language.Lang "fa" -}}
+{{- $parts := slice -}}
+{{- with $p.Params.start_year }}{{ $parts = $parts | append (i18n "people_since" (dict "Year" (partial "year.html" (dict "y" . "en" $p.Params.start_year_en)))) }}{{ end -}}
+{{- if eq $p.Params.role "phd" -}}
+  {{- $names := slice -}}
+  {{- range $p.Params.advisors }}{{ with site.GetPage (printf "/people/%s" .) }}{{ $names = $names | append .Title }}{{ end }}{{ end -}}
+  {{- with $names }}{{ $parts = $parts | append (printf "%s: %s" (i18n (cond (gt (len .) 1) "people_supervisors" "advisor")) (delimit . (cond $fa "، " ", "))) }}{{ end -}}
+{{- end -}}
+{{- $res := delimit $parts " · " -}}
+{{- if not $res }}{{ $res = partial "people-degree.html" $p }}{{ end -}}
+{{- return $res -}}

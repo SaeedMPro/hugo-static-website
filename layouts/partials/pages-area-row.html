@@ -1,18 +1,25 @@
-{{- /* context: dict "page" research-area page "summary" bool. A research area as one link row: icon tile, title (+ summary), forward arrow. Without "summary" it is the compact row of the Teaching page. */ -}}
+{{- /* context: dict "page" research-area page "summary" bool "n" row number (optional). With "summary", a numbered text row
+  (About): number, title and summary, forward arrow. Without it, the compact icon row of the Teaching page. */ -}}
 {{- $p := .page -}}
 {{- $full := .summary -}}
-<a class="pg-area{{ if not $full }} pg-area--compact{{ end }}" href="{{ $p.RelPermalink }}">
-  <span class="icon-tile">{{ partial "icon.html" (dict "name" ($p.Params.icon | default "sdn") "size" 26) }}</span>
-  {{- if $full }}
+{{- if $full }}
+<a class="pg-area pg-area--row" href="{{ $p.RelPermalink }}">
+  {{- with .n }}
+  <span class="pg-num" aria-hidden="true">{{ partial "digits.html" (printf "%02d" .) }}</span>
+  {{- end }}
   <div class="body">
     <h3>{{ $p.Title }}</h3>
     {{- with partial "loc.html" (dict "m" $p.Params "k" "summary") }}
-    <p>{{ . }}</p>
+    <span class="summary">{{ . }}</span>
     {{- end }}
   </div>
-  {{- else }}
-  <span class="body">{{ $p.Title }}</span>
-  {{- end }}
-  {{ partial "icon.html" (dict "name" (cond $full "arrow" "chevron") "size" (cond $full 20 18) "class" "pg-area-go") }}
+  {{ partial "icon.html" (dict "name" "arrow" "size" 20 "class" "pg-area-go") }}
 </a>
+{{- else }}
+<a class="pg-area pg-area--compact" href="{{ $p.RelPermalink }}">
+  <span class="icon-tile">{{ partial "icon.html" (dict "name" ($p.Params.icon | default "sdn") "size" 26) }}</span>
+  <span class="body">{{ $p.Title }}</span>
+  {{ partial "icon.html" (dict "name" "chevron" "size" 18 "class" "pg-area-go") }}
+</a>
+{{- end }}
 {{- /**/ -}}

@@ -1,0 +1,19 @@
+{{- /* context: dict "page" the page, "kicker" short label above the title (optional), "parents" slice of pages between
+  Home and this page in the breadcrumb (optional), "lead" (defaults to the page's lead), "noCrumbs" true to leave the
+  breadcrumb out. */ -}}
+{{- $p := .page -}}
+{{- $lead := .lead | default $p.Params.lead -}}
+<header class="page-head">
+  <div class="wrap">
+    {{- if not .noCrumbs }}
+    {{ partial "crumbs.html" (dict "items" (slice site.Home | append (.parents | default slice)) "current" $p.LinkTitle) }}
+    {{- end }}
+    {{- with .kicker }}
+    <p class="kicker">{{ . }}</p>
+    {{- end }}
+    <h1>{{ $p.Title }}</h1>
+    {{- with $lead }}
+    <p class="lead">{{ . }}</p>
+    {{- end }}
+  </div>
+</header>

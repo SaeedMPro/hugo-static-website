@@ -1,0 +1,13 @@
+{{- /* A run of names separated by a dot or a comma, as in running text, where each link is a 44px-tall target.
+  context: dict "items" slice of dicts {"text", "href" (optional), "note" (optional, muted, after the name)},
+  "sep" "dot"|"comma", "tools" true for tool names (left-to-right English, monospace), "class" extra classes. */ -}}
+{{- with .items }}
+<ul class="research-links research-links--{{ $.sep | default "dot" }}{{ if $.tools }} research-links--tools{{ end }}{{ with $.class }} {{ . }}{{ end }}"{{ if $.tools }} lang="en" dir="ltr"{{ end }}>
+  {{- range . }}
+  <li>
+    {{- if .href }}<a href="{{ .href }}">{{ .text }}</a>{{ else }}<span class="plain">{{ .text }}</span>{{ end }}
+    {{- with .note }}<span class="note">{{ . }}</span>{{ end -}}
+  </li>
+  {{- end }}
+</ul>
+{{- end -}}

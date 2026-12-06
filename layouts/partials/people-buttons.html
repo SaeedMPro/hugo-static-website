@@ -1,0 +1,29 @@
+{{- /* context: dict "page" person page "cvs" (from people-cvs.html). The profile header buttons: each CV (filled), then
+  email, Google Scholar, GitHub, ORCID and website (outlined). Each only when set; nothing at all when none is. */ -}}
+{{- $p := .page -}}
+{{- $fa := eq site.Language.Lang "fa" -}}
+{{- $orcid := $p.Params.orcid | default "" -}}
+{{- if and $orcid (not (hasPrefix $orcid "http")) }}{{ $orcid = printf "https://orcid.org/%s" $orcid }}{{ end -}}
+{{- if or .cvs $p.Params.email $p.Params.scholar $p.Params.github $orcid $p.Params.website }}
+<div class="people-btns">
+  {{- range .cvs }}
+  <a class="people-btn people-btn--fill" href="{{ .href }}" type="application/pdf"{{ with .hreflang }} hreflang="{{ . }}"{{ end }}>{{ partial "icon.html" (dict "name" "download" "size" 18) }}<span{{ if .en }} lang="en" dir="ltr"{{ end }}>{{ .label }}</span></a>
+  {{- end }}
+  {{- with $p.Params.email }}
+  <a class="people-btn" href="mailto:{{ . }}">{{ i18n "email" }}</a>
+  {{- end }}
+  {{- with $p.Params.scholar }}
+  <a class="people-btn" href="{{ . }}"><span{{ if $fa }} lang="en" dir="ltr"{{ end }}>Google Scholar</span></a>
+  {{- end }}
+  {{- with $p.Params.github }}
+  <a class="people-btn" href="{{ . }}"><span{{ if $fa }} lang="en" dir="ltr"{{ end }}>GitHub</span></a>
+  {{- end }}
+  {{- with $orcid }}
+  <a class="people-btn" href="{{ . }}"><span{{ if $fa }} lang="en" dir="ltr"{{ end }}>ORCID</span></a>
+  {{- end }}
+  {{- with $p.Params.website }}
+  <a class="people-btn" href="{{ . }}">{{ i18n "website" }}</a>
+  {{- end }}
+</div>
+{{- end }}
+{{- /**/ -}}

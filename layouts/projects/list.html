@@ -1,43 +1,88 @@
 {{ define "main" }}
 {{- $pages := .Pages.ByWeight -}}
+{{- $active := where $pages "Params.status" "active" -}}
+{{- $done := where $pages "Params.status" "ne" "active" -}}
 {{- $ids := slice -}}
 {{- range $pages }}{{ with .Params.pid }}{{ $ids = $ids | append . }}{{ end }}{{ end -}}
 {{- /* The resources panel only shows when the Resources page is published and lists code or data from one of these projects. */ -}}
 {{- $resources := partial "published.html" "resources" -}}
 {{- $linked := where (site.Data.resources | default slice) "project" "in" $ids -}}
 {{- $panel := and $resources $linked -}}
-<header class="page-head">
+{{ partial "page-head.html" (dict "page" . "kicker" (i18n "nav_projects")) }}
+<div class="projects-index{{ if not $panel }} section--end{{ end }}">
   <div class="wrap">
-    <h1>{{ .Title }}</h1>
-    {{- with .Params.lead }}
-    <p class="lead">{{ . }}</p>
-    {{- end }}
-  </div>
-</header>
-<section class="projects-list{{ if not $panel }} section--end{{ end }}" aria-labelledby="projects-list-title">
-  <div class="wrap">
-    <h2 class="visually-hidden" id="projects-list-title">{{ i18n "projects_listTitle" }}</h2>
-    {{- if $pages }}
-    {{- $filters := slice
-      (dict "key" "all" "label" (i18n "all") "count" (len $pages))
-      (dict "key" "active" "label" (i18n "status_active") "count" (len (where $pages "Params.status" "active")))
-      (dict "key" "done" "label" (i18n "status_done") "count" (len (where $pages "Params.status" "done"))) }}
-    <div class="pills projects-filter" role="group" aria-label="{{ i18n "projects_statusFilter" }}" data-filter-group="projects">
-      {{- range $filters }}
-      <button class="pill" type="button" data-filter="{{ .key }}" aria-pressed="{{ cond (eq .key "all") "true" "false" }}" aria-controls="projects-grid">{{ .label }} ({{ partial "digits.html" .count }})</button>
+    {{- with $active }}
+    <section class="projects-group" aria-labelledby="projects-active-title">
+      <h2 class="projects-h2" id="projects-active-title">{{ i18n "activeProjects" }} <span class="projects-count">{{ partial "digits.html" (len .) }}</span></h2>
+      {{- range . }}
+      {{- $p := . }}
+      {{- $pid := printf "project-%s" .Params.pid }}
+      {{- $areas := slice }}
+      {{- range .Params.areas }}{{ with site.GetPage (printf "/research/%s" .) }}{{ $areas = $areas | append .Title }}{{ end }}{{ end }}
+      {{- $members := slice }}
+      {{- range .Params.members }}{{ with site.GetPage (printf "/people/%s" .) }}{{ $members = $members | append (dict "text" .Title "href" .RelPermalink) }}{{ end }}{{ end }}
+      {{- $tools := slice }}
+      {{- range .Params.tools }}{{ $tools = $tools | append (dict "text" .) }}{{ end }}
+      {{- $code := .Params.code | default "" }}
+      <article class="projects-row" aria-labelledby="{{ $pid }}">
+        <div class="projects-row-main">
+          {{- with $areas }}
+          <p class="projects-kicker">{{ delimit . " · " }}</p>
+          {{- end }}
+          <h3 id="{{ $pid }}"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{- with partial "loc.html" (dict "m" .Params "k" "summary") }}
+          <p class="projects-row-text">{{ . }}</p>
+          {{- end }}
+        </div>
+        <div class="projects-row-side">
+          {{- if or $members $tools }}
+          <dl class="projects-row-facts">
+            {{- with $members }}
+            <div>
+              <dt>{{ i18n "members" }}</dt>
+              <dd>{{ partial "research-links.html" (dict "items" . "sep" "comma") }}</dd>
+            </div>
+            {{- end }}
+            {{- with $tools }}
+            <div>
+              <dt>{{ i18n "tools" }}</dt>
+              <dd>{{ partial "research-links.html" (dict "items" . "sep" "dot" "tools" true) }}</dd>
+            </div>
+            {{- end }}
+          </dl>
+          {{- end }}
+          <p class="projects-row-links">
+            <a href="{{ .RelPermalink }}">{{ i18n "projects_page" }}<span class="visually-hidden">: {{ .Title }}</span>{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+            {{- with $code }}
+            <a href="{{ . }}">{{ partial "icon.html" (dict "name" "code" "size" 18) }}<span>{{ i18n (cond (in . "github.com") "projects_codeGithub" "code") }}</span><span class="visually-hidden">: {{ $p.Title }}</span></a>
+            {{- end }}
+          </p>
+        </div>
+      </article>
       {{- end }}
-    </div>
-    <div data-filter-scope="projects">
-      <div class="grid" id="projects-grid" style="--min: 22.5rem">
-        {{- range $pages }}
-        {{ partial "project-card.html" . }}
+    </section>
+    {{- end }}
+    {{- with $done }}
+    <section class="projects-group projects-group--done" aria-labelledby="projects-done-title">
+      <h2 class="projects-h2" id="projects-done-title">{{ i18n "projects_doneTitle" }}</h2>
+      <ul class="projects-done">
+        {{- range . }}
+        {{- $areas := slice }}
+        {{- range .Params.areas }}{{ with site.GetPage (printf "/research/%s" .) }}{{ $areas = $areas | append (partial "loc.html" (dict "m" .Params "k" "short") | default .Title) }}{{ end }}{{ end }}
+        <li>
+          <a class="title stretched" href="{{ .RelPermalink }}">{{ .Title }}</a>
+          {{- with partial "loc.html" (dict "m" .Params "k" "summary") }}
+          <span class="summary">{{ . }}</span>
+          {{- end }}
+          {{- with $areas }}
+          <span class="areas">{{ delimit . " · " }}</span>
+          {{- end }}
+        </li>
         {{- end }}
-      </div>
-      <p class="empty projects-empty" data-filter-empty hidden><span class="icon-tile icon-tile--sm">{{ partial "icon.html" (dict "name" "code" "size" 22) }}</span><span>{{ i18n "projects_filterEmpty" }}</span></p>
-      {{- /* site.js says here how many projects a status pill leaves (and, with none, the empty-state sentence). */}}
-      <p class="visually-hidden" role="status" data-filter-status data-shown="{{ i18n "filter_projectsShown" }}" data-shown-one="{{ i18n "filter_projectsShownOne" }}" data-shown-none="{{ i18n "projects_filterEmpty" }}"></p>
-    </div>
-    {{- else }}
+      </ul>
+    </section>
+    {{- end }}
+    {{- if not $pages }}
     <p class="empty projects-empty"><span class="icon-tile icon-tile--sm">{{ partial "icon.html" (dict "name" "code" "size" 22) }}</span><span>{{ i18n "projects_none" }}</span>
       {{- with site.GetPage "research" }}
       <a class="link-more" href="{{ .RelPermalink }}">{{ i18n "allResearch" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
@@ -45,7 +90,7 @@
     </p>
     {{- end }}
   </div>
-</section>
+</div>
 {{- if $panel }}
 <section class="projects-res section--end" aria-labelledby="projects-res-title">
   <div class="wrap">

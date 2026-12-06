@@ -271,18 +271,14 @@ p:lang(en), .lead:lang(en), .prose li:lang(en) { hyphens: auto; }
 .footer-bottom nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
 .footer-bottom a { font-size: 0.875rem; }
 .footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 0; text-align: start; }
-/* Site credit: a small two-part badge inside a 44px-tall target */
+/* Site credit: a small, quiet code icon and username inside a 44px-tall target */
 .footer-bottom .footer-credit { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.credit-badge {
-  display: inline-flex; align-items: stretch; overflow: hidden; border: 1px solid rgba(230, 238, 243, 0.22);
-  border-radius: 999px; font-size: 0.75rem; line-height: 1.2; white-space: nowrap;
-}
-.credit-badge .l { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.3125rem 0.625rem; background: rgba(230, 238, 243, 0.06); color: var(--on-night-muted); }
-.credit-badge .n { display: inline-flex; align-items: center; padding: 0.3125rem 0.75rem; border-inline-start: 1px solid rgba(230, 238, 243, 0.22); color: var(--on-night-link); font-weight: 700; }
+.credit-badge { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.75rem; color: var(--on-night-muted); white-space: nowrap; transition: color 0.15s; }
+.credit-badge svg { flex: none; opacity: 0.7; }
 a.footer-credit:hover { text-decoration: none; }
-a.footer-credit:hover .credit-badge { border-color: var(--on-night-link); }
+a.footer-credit:hover .credit-badge { color: var(--on-night-link); }
 a.footer-credit:focus-visible { outline: none; }
-a.footer-credit:focus-visible .credit-badge { outline: 2px solid var(--focus); outline-offset: 2px; }
+a.footer-credit:focus-visible .credit-badge { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
 /* Logo */
 .logo { display: block; flex: none; }

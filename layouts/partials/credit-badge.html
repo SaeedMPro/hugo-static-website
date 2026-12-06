@@ -1,2 +1,2 @@
-{{- /* context: the credit name. The inside of the footer site-credit badge: a code icon and label, then the name. */ -}}
-<span class="credit-badge"><span class="l">{{ partial "icon.html" (dict "name" "code" "size" 14) }}{{ i18n "footer_credit" }}</span><span class="n">{{ . }}</span></span>
+{{- /* context: the credit username. The inside of the footer site-credit link: a code icon and the username, with the "built by" label for screen readers. */ -}}
+<span class="credit-badge" dir="ltr">{{ partial "icon.html" (dict "name" "code" "size" 14) }}<span class="visually-hidden">{{ i18n "footer_credit" }} </span>{{ . }}</span>

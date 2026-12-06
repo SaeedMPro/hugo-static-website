@@ -26,5 +26,5 @@
 {{- if and (not $photo) (eq .type "person") -}}
   {{- with index (site.Data.people | default dict) (path.Base .url) }}{{ $photo = .photo | default "" }}{{ end -}}
 {{- end -}}
-{{- with $photo }}{{ $out = merge $out (dict "photo" (partial "pages-url.html" .)) }}{{ end -}}
+{{- with partial "photo-url.html" $photo }}{{ $out = merge $out (dict "photo" .) }}{{ end -}}
 {{- return $out -}}

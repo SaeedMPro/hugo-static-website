@@ -25,12 +25,15 @@
   {{- end -}}
   {{- $names = $names | append $n -}}
 {{- end -}}
-{{- $fields := slice (slice "title" $title) (slice "author" (delimit $names " and ")) (slice $venueKey $venue) (slice "year" (string $p.year)) -}}
-{{- with $p.doi }}{{ $fields = $fields | append (slice (slice "doi" .)) }}{{ end -}}
-{{- with $p.url }}{{ $fields = $fields | append (slice (slice "url" .)) }}{{ end -}}
+{{- /* Each field is a dict: append cannot add a two-item slice to a slice of slices (it fails as soon as a doi is set). */ -}}
+{{- $fields := slice (dict "k" "title" "v" $title) (dict "k" "author" "v" (delimit $names " and ")) -}}
+{{- with $venue }}{{ $fields = $fields | append (dict "k" $venueKey "v" .) }}{{ end -}}
+{{- $fields = $fields | append (dict "k" "year" "v" (string $p.year)) -}}
+{{- with $p.doi }}{{ $fields = $fields | append (dict "k" "doi" "v" .) }}{{ end -}}
+{{- with $p.url }}{{ $fields = $fields | append (dict "k" "url" "v" .) }}{{ end -}}
 {{- $width := 4 -}}
-{{- range $fields }}{{ $width = math.Max $width (len (index . 0)) }}{{ end -}}
+{{- range $fields }}{{ $width = math.Max $width (len .k) }}{{ end -}}
 {{- $lines := slice -}}
-{{- range $fields }}{{ $lines = $lines | append (printf "  %-*s = {%s}" (int $width) (index . 0) (index . 1)) }}{{ end -}}
+{{- range $fields }}{{ $lines = $lines | append (printf "  %-*s = {%s}" (int $width) .k .v) }}{{ end -}}
 {{- $entry := printf "@%s{%s,\n%s\n}" $kind $p.id (delimit $lines ",\n") -}}
 {{- return $entry -}}

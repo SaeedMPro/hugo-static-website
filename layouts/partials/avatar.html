@@ -2,8 +2,8 @@
 {{- $p := .page -}}
 {{- $s := .size | default 56 -}}
 <span class="avatar avatar--{{ $s }}" aria-hidden="true">
-{{- with $p.Params.photo -}}
-<img src="{{ partial "pages-url.html" . }}" alt="" width="{{ $s }}" height="{{ $s }}" loading="lazy" decoding="async">
+{{- with partial "photo-url.html" $p.Params.photo -}}
+<img src="{{ . }}" alt="" width="{{ $s }}" height="{{ $s }}" loading="lazy" decoding="async">
 {{- else -}}
 {{- partial "silhouette.html" . -}}
 {{- end -}}

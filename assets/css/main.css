@@ -126,6 +126,19 @@ ul, ol, dl, figure { margin: 0; }
 button { font: inherit; }
 code, pre, kbd { font-family: var(--mono); }
 
+/* Body text is justified in both languages. Only wrapped lines change: a last or only line keeps its usual alignment.
+   English hyphenates so that justified lines do not open wide gaps between words.
+   Justified text wraps greedily: "pretty" wrapping pulls a word down to avoid a short last line, and justification
+   then stretches the line above it. !important because about thirty component rules set text-wrap: pretty. */
+p, .lead, .prose li { text-align: justify; text-justify: inter-word; text-wrap: wrap !important; }
+p:lang(en), .lead:lang(en), .prose li:lang(en) { hyphens: auto; }
+/* Except where lines are too short to stretch evenly: one-to-three-line blurbs in narrow cards, citation lines,
+   and English on phones, where justified lines open wide gaps between words. These keep "pretty" wrapping. */
+:is(.pg-area, .pg-lab, .area-card, .person-card, .project-card, .pub) p { text-align: start; text-wrap: pretty !important; }
+@media (max-width: 40rem) {
+  p:lang(en), .lead:lang(en), .prose li:lang(en) { text-align: start; text-wrap: pretty !important; }
+}
+
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;

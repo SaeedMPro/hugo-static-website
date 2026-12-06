@@ -39,8 +39,6 @@
 .home-head--night .wrap { padding-block: 4.5rem 4rem; }
 .home-head--night h1 { color: var(--on-night); }
 .home-head--night .lead { color: var(--on-night-muted); }
-/* Persian justifies cleanly; English stays ragged (justified English opens wide gaps between words). */
-.home-head--night .lead:lang(fa) { text-align: justify; text-justify: inter-word; }
 .home-head--night .actions { margin-top: 1rem; }
 .home-head__join { background: var(--on-night-link); color: var(--night); }
 .home-head__join:hover { background: color-mix(in srgb, var(--on-night-link) 70%, var(--on-night)); color: var(--night); }

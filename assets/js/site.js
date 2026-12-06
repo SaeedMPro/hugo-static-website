@@ -192,7 +192,7 @@
       var n = parseInt(el.getAttribute('data-count'), 10);
       if (!(n > 0) || el.hasAttribute('data-counted')) return;
       el.setAttribute('data-counted', '');
-      var final = el.textContent, dur = 350 + Math.min(n, 20) * 25, t0 = 0;
+      var final = el.textContent, dur = 200 + Math.min(n, 20) * 15, t0 = 0;
       function step(t) {
         if (!t0) t0 = t;
         var p = Math.min(1, (t - t0) / dur);
@@ -232,7 +232,7 @@
       entries.filter(function (e) { return e.isIntersecting; })
         .sort(function (a, b) { return a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; })
         .forEach(function (e) {
-          e.target.style.setProperty('--i', Math.min(k++, 4));
+          e.target.style.setProperty('--i', Math.min(k++, 3));
           e.target.classList.add('is-in');
           countUp(e.target);
           io.unobserve(e.target);

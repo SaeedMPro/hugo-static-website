@@ -197,7 +197,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .home-head__scene {
     translate: var(--px, 0px) var(--py, 0px); transition: translate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-    animation: home-scene-in 0.6s ease-out both, home-drift 32s ease-in-out 0.6s infinite alternate;
+    animation: home-scene-in 0.3s ease-out both, home-drift 32s ease-in-out 0.3s infinite alternate;
   }
   /* Fades out towards the text (left in the drawing's own space; the scene flip puts it on the right in Persian). */
   .home-pulses {
@@ -216,12 +216,12 @@
   .home-pulses__beat--late { animation-delay: 1.8s; }
   .home-head.is-off .home-head__scene, .home-head.is-off .home-pulses * { animation-play-state: paused; }
 
-  .home-head__main > * { animation: home-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .home-head__main > :nth-child(2) { animation-delay: 0.04s; }
-  .home-head__main > :nth-child(3) { animation-delay: 0.08s; }
-  .home-head__main > :nth-child(4) { animation-delay: 0.12s; }
+  .home-head__main > * { animation: home-rise 0.25s ease-out both; }
+  .home-head__main > :nth-child(2) { animation-delay: 0.02s; }
+  .home-head__main > :nth-child(3) { animation-delay: 0.04s; }
+  .home-head__main > :nth-child(4) { animation-delay: 0.06s; }
 
-  .reveal .home-facts > div::before { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 50ms); }
+  .reveal .home-facts > div::before { transition: transform 0.28s ease-out calc(var(--i, 0) * 25ms); }
   .reveal .home-facts > div:not(.is-in)::before { transform: scaleX(0); }
 
   .home-area, .home-project:not(.home-project--image), .home-pubs__grid > .pub { position: relative; }
@@ -241,7 +241,7 @@
 }
 @keyframes home-scene-in { from { opacity: 0; } }
 @keyframes home-drift { from { scale: 1; } to { scale: 1.06; } }
-@keyframes home-rise { from { opacity: 0; translate: 0 0.625rem; } }
+@keyframes home-rise { from { opacity: 0; translate: 0 0.3rem; } }
 @keyframes home-run {
   0% { stroke-dashoffset: 7; opacity: 0; }
   5% { opacity: 1; }

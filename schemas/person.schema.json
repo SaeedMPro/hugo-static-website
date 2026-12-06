@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Person (data/people/<id>.yaml)",
+  "description": "Only name_fa, name_en and role are required. Leave any other field empty or delete it.",
+  "type": "object",
+  "required": ["name_fa", "name_en", "role"],
+  "additionalProperties": false,
+  "properties": {
+    "name_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+    "name_en": {"$ref": "common.schema.json#/$defs/required_text"},
+    "role": {"enum": ["faculty", "postdoc", "phd", "msc", "bsc", "staff"]},
+    "status": {"enum": ["current", "alumni", null]},
+    "weight": {"$ref": "common.schema.json#/$defs/weight"},
+    "areas": {"$ref": "common.schema.json#/$defs/area_refs"},
+    "advisors": {"$ref": "common.schema.json#/$defs/people_refs"},
+    "title_fa": {"$ref": "common.schema.json#/$defs/text", "description": "Replaces the automatic role line."},
+    "title_en": {"$ref": "common.schema.json#/$defs/text"},
+    "interests_fa": {"$ref": "common.schema.json#/$defs/text_list"},
+    "interests_en": {"$ref": "common.schema.json#/$defs/text_list"},
+    "email": {"$ref": "common.schema.json#/$defs/email"},
+    "phone": {"$ref": "common.schema.json#/$defs/text"},
+    "office_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "office_en": {"$ref": "common.schema.json#/$defs/text"},
+    "scholar": {"$ref": "common.schema.json#/$defs/url"},
+    "orcid": {"$ref": "common.schema.json#/$defs/orcid"},
+    "github": {"$ref": "common.schema.json#/$defs/url"},
+    "website": {"$ref": "common.schema.json#/$defs/url"},
+    "photo": {
+      "$ref": "common.schema.json#/$defs/file",
+      "description": "people/<id>.jpg in static/people/. Empty shows the default silhouette."
+    },
+    "cv": {
+      "$ref": "common.schema.json#/$defs/file",
+      "description": "One CV for both languages; used only when cv_fa and cv_en are empty."
+    },
+    "cv_fa": {"$ref": "common.schema.json#/$defs/file"},
+    "cv_en": {"$ref": "common.schema.json#/$defs/file"},
+    "cv_updated_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "cv_updated_en": {"$ref": "common.schema.json#/$defs/text"},
+    "start_year": {"$ref": "common.schema.json#/$defs/year"},
+    "start_year_en": {
+      "$ref": "common.schema.json#/$defs/year",
+      "description": "Gregorian year for English pages, when Jalali + 621 is off by one."
+    },
+    "end_year": {"$ref": "common.schema.json#/$defs/year"},
+    "end_year_en": {"$ref": "common.schema.json#/$defs/year"},
+    "position_fa": {"$ref": "common.schema.json#/$defs/text", "description": "Alumni: where they are now."},
+    "position_en": {"$ref": "common.schema.json#/$defs/text"},
+    "thesis_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "thesis_en": {"$ref": "common.schema.json#/$defs/text"},
+    "bio_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "bio_en": {"$ref": "common.schema.json#/$defs/text"},
+    "education": {"$ref": "#/$defs/entries"},
+    "positions": {"$ref": "#/$defs/entries"},
+    "skills": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "label_en": {"$ref": "common.schema.json#/$defs/text"},
+          "items_fa": {"$ref": "common.schema.json#/$defs/text_list"},
+          "items_en": {"$ref": "common.schema.json#/$defs/text_list"}
+        }
+      }
+    },
+    "books": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title_fa", "title_en"],
+        "properties": {
+          "title_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "title_en": {"$ref": "common.schema.json#/$defs/text"},
+          "kind_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "kind_en": {"$ref": "common.schema.json#/$defs/text"},
+          "publisher_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "publisher_en": {"$ref": "common.schema.json#/$defs/text"},
+          "year": {"$ref": "common.schema.json#/$defs/year"},
+          "url": {"$ref": "common.schema.json#/$defs/url"},
+          "cover": {"$ref": "common.schema.json#/$defs/file"}
+        }
+      }
+    },
+    "awards": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "when": {"$ref": "common.schema.json#/$defs/year"},
+          "text_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "text_en": {"$ref": "common.schema.json#/$defs/text"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "entries": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "when_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "when_en": {"$ref": "common.schema.json#/$defs/text"},
+          "what_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "what_en": {"$ref": "common.schema.json#/$defs/text"},
+          "where_fa": {"$ref": "common.schema.json#/$defs/text"},
+          "where_en": {"$ref": "common.schema.json#/$defs/text"}
+        }
+      }
+    }
+  }
+}

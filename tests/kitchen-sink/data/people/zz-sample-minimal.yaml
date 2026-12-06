@@ -1,0 +1,4 @@
+# Test fixture: the smallest valid record, only the required fields.
+name_fa: "عضو حداقلی"
+name_en: "Minimal Member"
+role: bsc

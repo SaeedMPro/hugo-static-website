@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Courses (data/courses.yaml)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "level", "title_fa", "title_en"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {"$ref": "common.schema.json#/$defs/id"},
+      "level": {"enum": ["msc", "phd", "bsc"], "description": "msc and phd are shown as graduate courses."},
+      "title_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+      "title_en": {"$ref": "common.schema.json#/$defs/required_text"},
+      "instructors": {"$ref": "common.schema.json#/$defs/people_refs"},
+      "term_fa": {"$ref": "common.schema.json#/$defs/text"},
+      "term_en": {"$ref": "common.schema.json#/$defs/text"},
+      "summary_fa": {"$ref": "common.schema.json#/$defs/text"},
+      "summary_en": {"$ref": "common.schema.json#/$defs/text"},
+      "url": {"$ref": "common.schema.json#/$defs/url"},
+      "location_fa": {"$ref": "common.schema.json#/$defs/text"},
+      "location_en": {"$ref": "common.schema.json#/$defs/text"}
+    }
+  }
+}

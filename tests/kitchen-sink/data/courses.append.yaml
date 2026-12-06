@@ -1,0 +1,13 @@
+# Test fixture: added to the end of data/courses.yaml in the kitchen-sink build.
+- id: "zz-sample-course"
+  level: "phd"
+  title_fa: "درس آزمایشی"
+  title_en: "Fixture Course"
+  instructors: ["zz-sample-faculty"]
+  term_fa: "پاییز ۱۴۰۵"
+  term_en: "Autumn 2026"
+  summary_fa: "خلاصهٔ درس."
+  summary_en: "Course summary."
+  url: "https://zz-sample.test/course"
+  location_fa: "کلاس ۱"
+  location_en: "Room 1"

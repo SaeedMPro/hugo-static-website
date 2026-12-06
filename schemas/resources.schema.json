@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resources (data/resources.yaml)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "category", "title_fa", "title_en"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {"$ref": "common.schema.json#/$defs/id"},
+      "category": {"enum": ["code", "data", "guide", "software"], "description": "Other categories are not shown."},
+      "title_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+      "title_en": {"$ref": "common.schema.json#/$defs/required_text"},
+      "summary_fa": {"$ref": "common.schema.json#/$defs/text"},
+      "summary_en": {"$ref": "common.schema.json#/$defs/text"},
+      "url": {"$ref": "common.schema.json#/$defs/file"},
+      "project": {"$ref": "common.schema.json#/$defs/project_ref"},
+      "publication": {"$ref": "common.schema.json#/$defs/publication_ref"},
+      "access_fa": {"$ref": "common.schema.json#/$defs/text", "description": "Note for a file that is not public."},
+      "access_en": {"$ref": "common.schema.json#/$defs/text"}
+    }
+  }
+}

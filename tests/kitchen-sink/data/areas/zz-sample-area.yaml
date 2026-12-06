@@ -1,0 +1,19 @@
+# Test fixture: a research area with every field.
+weight: 99
+icon: "sdn"
+short_fa: "آزمون"
+short_en: "Fixture"
+title_fa: "حوزهٔ آزمایشی"
+title_en: "Fixture area"
+summary_fa: "خلاصهٔ حوزهٔ آزمایشی."
+summary_en: "Summary of the fixture area."
+topics_fa: ["موضوع یک", "موضوع دو"]
+topics_en: ["Topic one", "Topic two"]
+body_fa: |
+  یک جملهٔ بیشتر.
+body_en: |
+  One more sentence.
+tools:
+  - name: "Linked tool"
+    url: "https://zz-sample.test/tool"
+  - name: "Unlinked tool"

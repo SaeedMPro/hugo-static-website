@@ -1,0 +1,12 @@
+# Test fixture: added to the end of data/resources.yaml in the kitchen-sink build.
+- id: "zz-sample-resource"
+  category: "data"
+  title_fa: "دادهٔ آزمایشی"
+  title_en: "Fixture dataset"
+  summary_fa: "خلاصهٔ داده."
+  summary_en: "Dataset summary."
+  url: "papers/zz-sample.pdf"
+  project: "zz-sample-project"
+  publication: "zz-sample-journal"
+  access_fa: "با درخواست"
+  access_en: "On request"

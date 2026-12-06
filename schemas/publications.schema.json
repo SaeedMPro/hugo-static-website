@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Publications (data/publications.yaml)",
+  "type": "array",
+  "items": {"$ref": "#/$defs/publication"},
+  "$defs": {
+    "publication": {
+      "type": "object",
+      "required": ["id", "year", "type", "title", "authors"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id", "description": "Unique. The page anchor is /publications/#<id>."},
+        "year": {"type": "integer", "minimum": 1900, "maximum": 2100, "description": "Gregorian year."},
+        "type": {"enum": ["journal", "conference", "thesis", "preprint"]},
+        "lang": {"enum": ["en", "fa", null], "description": "Language of the citation. Default en."},
+        "areas": {"$ref": "common.schema.json#/$defs/area_refs"},
+        "title": {"$ref": "common.schema.json#/$defs/required_text"},
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1, "x-author": true},
+          "description": "Person ids from data/people/, or names of outside authors written with a capital letter or a space (\"A. External\")."
+        },
+        "venue": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Journal, conference or (for a thesis) the degree and university."
+        },
+        "degree": {
+          "enum": ["phd", "msc", null],
+          "description": "Thesis only. Without it the BibTeX entry is a master's thesis."
+        },
+        "school": {"$ref": "common.schema.json#/$defs/text", "description": "Thesis only."},
+        "pdf": {"$ref": "common.schema.json#/$defs/file", "description": "papers/<id>.pdf under static/."},
+        "doi": {"$ref": "common.schema.json#/$defs/doi"},
+        "url": {"$ref": "common.schema.json#/$defs/url", "description": "The paper's page when it has no DOI."},
+        "code": {"$ref": "common.schema.json#/$defs/url"},
+        "slides": {"$ref": "common.schema.json#/$defs/file"}
+      }
+    }
+  }
+}

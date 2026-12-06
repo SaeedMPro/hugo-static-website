@@ -1,0 +1,15 @@
+# Test fixture: a graduated MSc student, with an English year override and a thesis entry in publications.
+name_fa: "دانش‌آموختهٔ نمونه"
+name_en: "Sample Graduate"
+role: msc
+status: alumni
+weight: 99
+areas: ["zz-sample-area"]
+advisors: ["zz-sample-faculty"]
+start_year: "1401"
+end_year: "1403"
+end_year_en: "2024"
+position_fa: "مهندس شبکه"
+position_en: "Network engineer"
+thesis_fa: "پایان‌نامهٔ آزمایشی ارشد"
+thesis_en: "A fixture MSc thesis"

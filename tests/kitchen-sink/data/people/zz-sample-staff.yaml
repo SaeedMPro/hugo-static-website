@@ -1,0 +1,6 @@
+# Test fixture: the roles that the demo data does not use.
+name_fa: "کارشناس نمونه"
+name_en: "Sample Staff Member"
+role: staff
+status: current
+email: "staff.sample@mctn.test"

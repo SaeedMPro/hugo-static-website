@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research area (data/areas/<id>.yaml)",
+  "type": "object",
+  "required": ["title_fa", "title_en"],
+  "additionalProperties": false,
+  "properties": {
+    "weight": {"$ref": "common.schema.json#/$defs/weight"},
+    "icon": {
+      "enum": ["sdn", "iot", "sec", "te", null],
+      "description": "A new icon has to be added in layouts/partials/icon.html first."
+    },
+    "short_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "short_en": {"$ref": "common.schema.json#/$defs/text"},
+    "title_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+    "title_en": {"$ref": "common.schema.json#/$defs/required_text"},
+    "summary_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "summary_en": {"$ref": "common.schema.json#/$defs/text"},
+    "topics_fa": {"$ref": "common.schema.json#/$defs/text_list"},
+    "topics_en": {"$ref": "common.schema.json#/$defs/text_list"},
+    "body_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "body_en": {"$ref": "common.schema.json#/$defs/text"},
+    "tools": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": {"$ref": "common.schema.json#/$defs/required_text"},
+          "url": {"$ref": "common.schema.json#/$defs/url"}
+        }
+      }
+    }
+  }
+}

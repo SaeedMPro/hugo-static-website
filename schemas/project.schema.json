@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project (data/projects/<id>.yaml)",
+  "type": "object",
+  "required": ["title_fa", "title_en"],
+  "additionalProperties": false,
+  "properties": {
+    "title_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+    "title_en": {"$ref": "common.schema.json#/$defs/required_text"},
+    "status": {"enum": ["active", "done", null], "description": "active puts the project on the home page."},
+    "weight": {"$ref": "common.schema.json#/$defs/weight"},
+    "areas": {"$ref": "common.schema.json#/$defs/area_refs"},
+    "members": {"$ref": "common.schema.json#/$defs/people_refs"},
+    "publications": {"$ref": "common.schema.json#/$defs/publication_refs"},
+    "code": {"$ref": "common.schema.json#/$defs/url"},
+    "tools": {"$ref": "common.schema.json#/$defs/text_list"},
+    "summary_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "summary_en": {"$ref": "common.schema.json#/$defs/text"},
+    "body_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "body_en": {"$ref": "common.schema.json#/$defs/text"},
+    "start_year": {"$ref": "common.schema.json#/$defs/year"},
+    "start_year_en": {"$ref": "common.schema.json#/$defs/year"},
+    "end_year": {"$ref": "common.schema.json#/$defs/year"},
+    "end_year_en": {"$ref": "common.schema.json#/$defs/year"},
+    "funding_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "funding_en": {"$ref": "common.schema.json#/$defs/text"}
+  }
+}

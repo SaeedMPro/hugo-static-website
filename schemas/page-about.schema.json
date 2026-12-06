@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "About page front matter (content/<lang>/about.md)",
+  "type": "object",
+  "required": ["title", "layout"],
+  "properties": {
+    "title": {"$ref": "common.schema.json#/$defs/required_text"},
+    "layout": {"const": "about"},
+    "lead": {"$ref": "common.schema.json#/$defs/text"},
+    "facts": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["label"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"$ref": "common.schema.json#/$defs/required_text"},
+          "value": {"type": ["string", "number", "null"]},
+          "from": {
+            "enum": ["department", "faculty", "faculty_count", "areas_count", null],
+            "description": "Fill the value from the site instead of typing it."
+          }
+        }
+      }
+    },
+    "labs": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {"$ref": "common.schema.json#/$defs/required_text"},
+          "text": {"$ref": "common.schema.json#/$defs/text"},
+          "short": {"$ref": "common.schema.json#/$defs/text", "description": "One-line version for the home page."},
+          "remote": {"type": ["boolean", "null"]},
+          "url": {"type": ["string", "null"], "description": "A web address, a page name, or empty for no link."},
+          "tools": {"$ref": "common.schema.json#/$defs/text_list"}
+        }
+      }
+    }
+  }
+}

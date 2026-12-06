@@ -1,0 +1,97 @@
+name: Profile form
+
+# The profile form's Apps Script (intake/apps-script/Code.gs) commits each submission to a branch intake/<name> under
+# .intake/ and sends a repository_dispatch. This job turns it into content with scripts/intake.py and opens a pull
+# request for review. The push and the pull request use INTAKE_TOKEN, not GITHUB_TOKEN, so that ci.yml runs on them.
+# Setup: docs/profile-form.md.
+
+on:
+  repository_dispatch:
+    types: [profile-submission]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "The intake/<name> branch to convert again"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intake-${{ github.event.client_payload.branch || inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.event.client_payload.branch || inputs.branch }}
+    steps:
+      - name: Check the branch name
+        run: |
+          if [[ ! "$BRANCH" =~ ^intake/[a-z0-9-]+$ ]]; then
+            echo "::error::Not a profile form branch: $BRANCH"
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+          token: ${{ secrets.INTAKE_TOKEN }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - name: Install Python packages
+        run: pip install -r scripts/requirements.txt
+      - name: Convert the submission
+        id: convert
+        run: |
+          if [ ! -d .intake ]; then
+            echo "::notice::Nothing to convert on $BRANCH: it has been converted already."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          status=0
+          python scripts/intake.py .intake --consume --report "$RUNNER_TEMP/report.md" \
+            --summary "$RUNNER_TEMP/summary.json" || status=$?
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ $status -eq 0 ] && [ "$(jq -r .changed "$RUNNER_TEMP/summary.json")" = 0 ]; then
+            echo "::notice::The answers match the site already: no pull request needed."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            git push origin --delete "$BRANCH"  # also closes an earlier pull request for it
+          fi
+          exit $status
+      - name: Commit
+        if: steps.convert.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "content: $(jq -r .title "$RUNNER_TEMP/summary.json")" -m "From the profile form."
+          git push origin "HEAD:$BRANCH"
+      - name: Open or update the pull request
+        if: steps.convert.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.INTAKE_TOKEN }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          title=$(jq -r .title "$RUNNER_TEMP/summary.json")
+          labels=profile
+          if [ "$(jq -r .new_member "$RUNNER_TEMP/summary.json")" = true ]; then labels=profile,new-member; fi
+          gh label create profile --color 1d76db --description "From the profile form" --force
+          gh label create new-member --color 0e8a16 --description "Someone not on the site yet" --force
+          {
+            cat "$RUNNER_TEMP/report.md"
+            echo
+            echo "---"
+            echo "Made by the profile form. Review the diff, then merge; a new answer to the form replaces this pull request's changes."
+          } > "$RUNNER_TEMP/body.md"
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file "$RUNNER_TEMP/body.md" --add-label "$labels"
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md" --label "$labels"
+          fi

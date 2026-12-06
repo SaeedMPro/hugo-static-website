@@ -1,0 +1,123 @@
+{
+  "$comment": "The member profile form. intake/apps-script/Code.gs builds the Google Form from this file, and scripts/intake.py maps each answer to a field by its title, so change a title only here. Google cannot create file-upload questions from a script: add each 'file' question by hand with exactly this title (docs/profile-form.md).",
+  "version": 1,
+  "title": "پروفایل اعضای گروه پژوهشی شبکه‌های کامپیوتری",
+  "description": "آنچه اینجا وارد می‌کنید در صفحه شما در سایت گروه، به فارسی و انگلیسی، منتشر می‌شود. فقط نام و نقش لازم است و بقیه اختیاری است: هر چه وارد کنید نمایش داده می‌شود و هر چه خالی بماند، چیزی را در سایت تغییر نمی‌دهد. هر وقت خواستید می‌توانید پاسخ خود را ویرایش کنید تا صفحه‌تان به‌روز شود.",
+  "sections": [
+    {
+      "id": "identity",
+      "title": "مشخصات",
+      "questions": [
+        {"title": "نام و نام خانوادگی (فارسی)", "type": "text", "field": "name_fa", "required": true,
+         "help": "مثلاً: علی کریمی. اعضای هیئت علمی می‌توانند «دکتر» را هم بنویسند."},
+        {"title": "نام و نام خانوادگی (انگلیسی)", "type": "text", "field": "name_en", "required": true,
+         "help": "For example: Ali Karimi"},
+        {"title": "نقش در گروه", "type": "choice", "field": "role", "required": true, "choices": [
+          {"label": "عضو هیئت علمی", "value": "faculty", "goto": "faculty"},
+          {"label": "پژوهشگر پسادکتری", "value": "postdoc", "goto": "profile"},
+          {"label": "دانشجوی دکتری", "value": "phd", "goto": "student"},
+          {"label": "دانشجوی کارشناسی ارشد", "value": "msc", "goto": "student"},
+          {"label": "دانشجوی کارشناسی", "value": "bsc", "goto": "student"},
+          {"label": "کارشناس", "value": "staff", "goto": "profile"}
+        ]}
+      ]
+    },
+    {
+      "id": "faculty",
+      "title": "اطلاعات عضو هیئت علمی",
+      "next": "profile",
+      "questions": [
+        {"title": "عنوان (فارسی)", "type": "text", "field": "title_fa", "help": "مثلاً: دانشیار، سرپرست گروه"},
+        {"title": "عنوان (انگلیسی)", "type": "text", "field": "title_en", "help": "For example: Associate Professor, Group Lead"},
+        {"title": "محل دفتر (فارسی)", "type": "text", "field": "office_fa"},
+        {"title": "محل دفتر (انگلیسی)", "type": "text", "field": "office_en"},
+        {"title": "سوابق تحصیلی (فارسی)", "type": "paragraph", "field": "education", "lang": "fa", "kind": "entries",
+         "help": "هر مدرک در یک خط، به شکل: سال‌ها | مدرک و رشته | دانشگاه\nمثال: ۱۳۸۸ تا ۱۳۹۳ | دکتری مهندسی کامپیوتر | دانشگاه بوعلی سینا"},
+        {"title": "سوابق تحصیلی (انگلیسی)", "type": "paragraph", "field": "education", "lang": "en", "kind": "entries",
+         "help": "One per line, in the same order as the Persian list: years | degree | university\nExample: 2009–2014 | PhD, Computer Engineering | Bu-Ali Sina University"},
+        {"title": "سوابق کاری (فارسی)", "type": "paragraph", "field": "positions", "lang": "fa", "kind": "entries",
+         "help": "هر سمت در یک خط، به شکل: سال‌ها | سمت | محل\nمثال: ۱۴۰۰ تاکنون | دانشیار | گروه مهندسی کامپیوتر، دانشگاه بوعلی سینا"},
+        {"title": "سوابق کاری (انگلیسی)", "type": "paragraph", "field": "positions", "lang": "en", "kind": "entries",
+         "help": "One per line, in the same order: years | position | place\nExample: 2021–present | Associate Professor | Bu-Ali Sina University"},
+        {"title": "کتاب‌ها (فارسی)", "type": "paragraph", "field": "books", "lang": "fa", "kind": "books",
+         "help": "هر کتاب در یک خط، به شکل: عنوان | تألیف یا ترجمه | ناشر | سال\nمثال: مبانی شبکه‌های نرم‌افزارمحور | تألیف | نشر نمونه | ۱۴۰۱"},
+        {"title": "کتاب‌ها (انگلیسی)", "type": "paragraph", "field": "books", "lang": "en", "kind": "books",
+         "help": "One per line, in the same order: title | Author or Translator | publisher | year\nExample: Foundations of Software-Defined Networking | Author | Example Press | 2022"},
+        {"title": "تصویر جلد کتاب‌ها", "type": "file", "field": "covers", "accept": "image", "max_files": 10,
+         "help": "اختیاری. به همان ترتیب فهرست کتاب‌ها."},
+        {"title": "افتخارات و جوایز (فارسی)", "type": "paragraph", "field": "awards", "lang": "fa", "kind": "awards",
+         "help": "هر مورد در یک خط، به شکل: سال | عنوان\nمثال: ۱۴۰۲ | پژوهشگر برتر دانشگاه"},
+        {"title": "افتخارات و جوایز (انگلیسی)", "type": "paragraph", "field": "awards", "lang": "en", "kind": "awards",
+         "help": "One per line, in the same order: year | title\nExample: 2023 | Outstanding Researcher of the University"}
+      ]
+    },
+    {
+      "id": "student",
+      "title": "اطلاعات دانشجو",
+      "questions": [
+        {"title": "وضعیت تحصیل", "type": "choice", "field": "status", "choices": [
+          {"label": "در حال تحصیل", "value": "current"},
+          {"label": "دانش‌آموخته", "value": "alumni"}
+        ]},
+        {"title": "استاد راهنما", "type": "text", "field": "advisors", "kind": "people",
+         "help": "نام استاد راهنما. اگر بیش از یک نفرند، با «،» جدا کنید."},
+        {"title": "سال ورود (شمسی)", "type": "text", "field": "start_year", "kind": "year", "help": "مثلاً ۱۴۰۲"},
+        {"title": "سال دانش‌آموختگی (شمسی)", "type": "text", "field": "end_year", "kind": "year",
+         "help": "فقط اگر دانش‌آموخته شده‌اید."},
+        {"title": "عنوان پایان‌نامه یا رساله (فارسی)", "type": "text", "field": "thesis_fa"},
+        {"title": "عنوان پایان‌نامه یا رساله (انگلیسی)", "type": "text", "field": "thesis_en"},
+        {"title": "محل فعلی کار یا تحصیل (فارسی)", "type": "text", "field": "position_fa",
+         "help": "برای دانش‌آموختگان. مثلاً: مهندس شبکه در شرکت نمونه"},
+        {"title": "محل فعلی کار یا تحصیل (انگلیسی)", "type": "text", "field": "position_en"},
+        {"title": "مهارت‌ها (فارسی)", "type": "paragraph", "field": "skills", "lang": "fa", "kind": "skills",
+         "help": "هر دسته در یک خط، به شکل: نام دسته: مورد، مورد\nمثال: برنامه‌نویسی و ابزارها: Python، Mininet، ONOS"},
+        {"title": "مهارت‌ها (انگلیسی)", "type": "paragraph", "field": "skills", "lang": "en", "kind": "skills",
+         "help": "One per line, in the same order: group: item, item\nExample: Programming and tools: Python, Mininet, ONOS"}
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "معرفی و رزومه",
+      "questions": [
+        {"title": "عکس", "type": "file", "field": "photo", "accept": "image", "max_files": 1,
+         "help": "عکس با کیفیت خوب، ترجیحاً از سر تا شانه، با فرمت JPG یا PNG."},
+        {"title": "معرفی کوتاه (فارسی)", "type": "paragraph", "field": "bio_fa", "help": "یک یا دو بند."},
+        {"title": "معرفی کوتاه (انگلیسی)", "type": "paragraph", "field": "bio_en", "help": "One or two paragraphs."},
+        {"title": "زمینه‌های پژوهشی (فارسی)", "type": "paragraph", "field": "interests_fa", "kind": "list",
+         "help": "با «،» جدا کنید یا هر کدام را در یک خط بنویسید."},
+        {"title": "زمینه‌های پژوهشی (انگلیسی)", "type": "paragraph", "field": "interests_en", "kind": "list",
+         "help": "Separate with commas, or one per line."},
+        {"title": "ایمیل برای نمایش در سایت", "type": "text", "field": "email", "kind": "email",
+         "help": "این ایمیل در صفحه شما نمایش داده می‌شود."},
+        {"title": "لینک Google Scholar", "type": "text", "field": "scholar", "kind": "url"},
+        {"title": "ORCID", "type": "text", "field": "orcid", "kind": "orcid",
+         "help": "لینک یا شناسه، مثلاً 0000-0002-1825-0097"},
+        {"title": "لینک GitHub", "type": "text", "field": "github", "kind": "url"},
+        {"title": "وب‌سایت شخصی", "type": "text", "field": "website", "kind": "url"},
+        {"title": "رزومه فارسی (PDF)", "type": "file", "field": "cv_fa", "accept": "pdf", "max_files": 1},
+        {"title": "رزومه انگلیسی (PDF)", "type": "file", "field": "cv_en", "accept": "pdf", "max_files": 1,
+         "help": "اگر فقط یک نسخه دارید، همان را در یکی از دو جا بفرستید."}
+      ]
+    },
+    {
+      "id": "publications",
+      "title": "انتشارات",
+      "questions": [
+        {"title": "DOI مقاله‌ها", "type": "paragraph", "field": "dois", "kind": "dois",
+         "help": "هر DOI در یک خط، مثلاً 10.1109/ACCESS.2024.1234567. مشخصات مقاله خودکار خوانده می‌شود."},
+        {"title": "انتشارات بدون DOI", "type": "paragraph", "field": "other_publications", "kind": "note",
+         "help": "هر مورد در یک خط: عنوان، نویسندگان، محل انتشار و سال."}
+      ]
+    },
+    {
+      "id": "submit",
+      "title": "ارسال",
+      "questions": [
+        {"title": "برای چه کسی؟ (فقط مدیر سایت)", "type": "text", "field": "person", "kind": "admin",
+         "help": "اعضا این را خالی بگذارند. مدیر سایت: شناسه صفحه آن عضو، مثلاً karimi."},
+        {"title": "موافقت با انتشار", "type": "checkbox", "field": "consent", "kind": "consent", "required": true,
+         "choices": [{"label": "موافقم اطلاعات بالا در سایت گروه منتشر شود.", "value": "yes"}]}
+      ]
+    }
+  ]
+}

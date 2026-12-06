@@ -1,5 +1,5 @@
 ---
 title: "Publications"
-lead: "Journal and conference papers and theses by group members."
+lead: "Papers and theses by group members."
 outputs: ["HTML", "BibTeX"]
 ---

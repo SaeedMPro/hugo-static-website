@@ -1,4 +1,4 @@
 ---
 title: "People"
-lead: "Faculty, students and alumni of MCTN."
+lead: "Faculty, students and alumni."
 ---

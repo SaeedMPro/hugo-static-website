@@ -2,7 +2,7 @@
 title: "Joining the group"
 translationKey: "join"
 layout: "join"
-lead: "The group’s faculty supervise MSc and PhD theses in computer networks. This page lists the background we expect, the open thesis topics and how to apply."
+lead: "We supervise MSc and PhD theses in computer networks. Here is what you need and how to apply."
 requirements: ["Networking fundamentals and the TCP/IP stack", "Programming in Python or C", "Comfort with Linux"]
 # Each open topic names its research areas (ids) and the project it belongs to (id); the page links the project.
 topics:

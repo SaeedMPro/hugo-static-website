@@ -1,20 +1,16 @@
-{{- /* The Join page's contact path (#apply): what to send, the group email and the Contact page. context: the join page. */ -}}
+{{- /* The Join page's closing band (#apply): what to send (the page's "apply" text) and the group email, or the Contact
+  page when there is no email. context: the join page. */ -}}
 {{- $contact := partial "published.html" "contact" -}}
-<section class="section section--end" id="apply" aria-labelledby="apply-title">
+<section class="pg-apply" id="apply" aria-labelledby="apply-title">
   <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "pages_howToApply") "id" "apply-title") }}
-    <div class="prose">
-      <p>{{ i18n "pages_applyText" }}</p>
-      {{- if or site.Params.email $contact }}
-      <ul>
-        {{- with site.Params.email }}
-        <li>{{ i18n "email" }}: <a href="mailto:{{ . }}" dir="ltr">{{ . }}</a></li>
-        {{- end }}
-        {{- with $contact }}
-        <li>{{ i18n "pages_applyAddress" }}: <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
-        {{- end }}
-      </ul>
-      {{- end }}
+    <div class="text">
+      <h2 class="pg-h2" id="apply-title">{{ i18n "pages_howToApply" }}</h2>
+      <p>{{ .Params.apply | default (i18n "pages_applyText") }}</p>
     </div>
+    {{- with site.Params.email }}
+    <a class="pg-apply-btn" href="mailto:{{ . }}" dir="ltr">{{ partial "icon.html" (dict "name" "mail" "size" 20) }}<span>{{ . }}</span></a>
+    {{- else }}{{ with $contact }}
+    <a class="pg-apply-btn" href="{{ .RelPermalink }}">{{ .LinkTitle }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+    {{- end }}{{ end }}
   </div>
 </section>

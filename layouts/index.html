@@ -1,42 +1,124 @@
 {{ define "main" }}
-{{- /* Home: a navy heading band (group, department, university, research areas, Join and About links), then research areas, people,
-  recent publications and active projects, all filled from data. Each block links to its published section only. */ -}}
-{{- /* The hero is a navy band in both colour schemes: an original circuit drawing (assets/img/hero-network.svg),
-  blurred behind the text, and links to the Join and About pages when they are published. */ -}}
+{{- /* Home, top to bottom: a navy hero (with an admissions strip), About (counts from data, and the labs listed on the
+  About page), research areas as numbered rows, people, recent publications, active projects and a Join band.
+  Every block shows only when its data exists, and links only to published sections (partial "published.html"). */ -}}
 {{- $art := resources.Get "img/hero-network.svg" | minify | fingerprint }}
 {{- $join := partial "published.html" "join" }}
 {{- $about := partial "published.html" "about" }}
-<header class="page-head home-head home-head--night" style="{{ printf "--hero-art: url(%s)" $art.RelPermalink | safeCSS }}">
+{{- $areaData := site.Data.areas | default dict }}
+
+{{- /* Hero: a navy band in both colour schemes, with an original circuit drawing (assets/img/hero-network.svg) blurred
+  behind the text. */}}
+<header class="home-head" style="{{ printf "--hero-art: url(%s)" $art.RelPermalink | safeCSS }}">
   <div class="home-head__art" aria-hidden="true"></div>
-  <div class="wrap">
+  <div class="wrap home-head__main">
+    {{- $place := slice }}
+    {{- range slice site.Params.department (i18n "home_faculty") (i18n "home_city") }}{{ with . }}{{ $place = $place | append . }}{{ end }}{{ end }}
+    {{- with $place }}
+    <p class="home-head__place">{{ delimit . " · " }}</p>
+    {{- end }}
     <h1>{{ .Params.hero_title | default .Title }}</h1>
     {{- with .Params.hero_lead | default .Description }}
     <p class="lead">{{ . }}</p>
     {{- end }}
     {{- if or $join $about }}
-    <div class="actions">
+    <div class="home-head__actions">
       {{- with $join }}
-      <a class="btn btn--lg home-head__join" href="{{ .RelPermalink }}">{{ .LinkTitle }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+      <a class="btn home-head__join" href="{{ .RelPermalink }}">{{ .LinkTitle }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
       {{- end }}
       {{- with $about }}
-      <a class="btn btn--lg home-head__about" href="{{ .RelPermalink }}">{{ i18n "home_aboutLink" }}</a>
+      <a class="btn home-head__about" href="{{ .RelPermalink }}">{{ i18n "home_aboutLink" }}</a>
       {{- end }}
     </div>
     {{- end }}
   </div>
+  {{- if and $join (gt (len $areaData) 0) }}
+  <div class="home-strip">
+    <div class="wrap">
+      <p><strong>{{ i18n "home_admitLabel" }}</strong> · {{ i18n "home_admitText" (dict "N" (partial "digits.html" (len $areaData))) }}</p>
+    </div>
+  </div>
+  {{- end }}
 </header>
+
+{{- /* About: a short introduction with three counts, and the labs from the About page's front matter. */}}
+{{- $nFaculty := 0 }}
+{{- range site.Data.people }}{{ if and (eq .role "faculty") (ne .status "alumni") }}{{ $nFaculty = add $nFaculty 1 }}{{ end }}{{ end }}
+{{- $nActive := 0 }}
+{{- range site.Data.projects }}{{ if eq .status "active" }}{{ $nActive = add $nActive 1 }}{{ end }}{{ end }}
+{{- $facts := slice }}
+{{- range slice (slice $nFaculty "home_factFaculty") (slice $nActive "home_factProjects") (slice (len $areaData) "home_factAreas") }}
+  {{- if gt (index . 0) 0 }}{{ $facts = $facts | append (dict "n" (index . 0) "label" (i18n (index . 1) (index . 0))) }}{{ end }}
+{{- end }}
+{{- $labs := slice }}
+{{- with site.GetPage "about" }}{{ with .Params.labs }}{{ $labs = . }}{{ end }}{{ end }}
+<section class="home-sec home-about" id="about" aria-labelledby="home-about-title">
+  <div class="wrap home-about__grid">
+    <div class="home-about__text">
+      <p class="home-kicker">{{ i18n "home_aboutLink" }}</p>
+      <h2 id="home-about-title">{{ i18n "home_aboutTitle" (dict "University" site.Params.university) }}</h2>
+      <p class="home-about__lead">{{ .Params.about_text | default (i18n "home_aboutText") }}</p>
+      {{- with $facts }}
+      <dl class="home-facts">
+        {{- range . }}
+        <div><dt>{{ partial "digits.html" .n }}</dt><dd>{{ .label }}</dd></div>
+        {{- end }}
+      </dl>
+      {{- end }}
+      {{- with $about }}
+      <a class="home-more" href="{{ .RelPermalink }}">{{ i18n "home_aboutMore" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+      {{- end }}
+    </div>
+    {{- with $labs }}
+    <aside class="home-labs" aria-labelledby="home-labs-title">
+      <h3 id="home-labs-title">{{ i18n "home_labsTitle" }}</h3>
+      <ul>
+        {{- range . }}
+        {{- $title := .title | default "" }}
+        {{- if $title }}
+        {{- $tools := .tools | default slice }}
+        <li>
+          <strong>{{ with .url }}<a href="{{ partial "pages-url.html" . }}">{{ $title }}</a>{{ else }}{{ $title }}{{ end }}</strong>
+          {{- /* The tools line stands in for the text: on the home page a lab with tools is listed by its software. */}}
+          {{- with $tools }}
+          <span class="home-labs__tools"><span lang="en" dir="ltr">{{ delimit . " · " }}</span></span>
+          {{- else }}{{ with .short | default .text }}
+          <span class="home-labs__text">{{ . }}</span>
+          {{- end }}{{ end }}
+        </li>
+        {{- end }}
+        {{- end }}
+      </ul>
+      {{- with $about }}
+      <a class="home-more" href="{{ .RelPermalink }}#labs">{{ i18n "home_labsLink" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+      {{- end }}
+    </aside>
+    {{- end }}
+  </div>
+</section>
 
 {{- with partial "published.html" "research" }}
 {{- $researchHref := .RelPermalink }}
 {{- with .RegularPages.ByWeight }}
-<section class="section section--lg" aria-labelledby="home-areas">
-  <div class="wrap home-areas">
+<section class="home-sec home-band home-areas" aria-labelledby="home-areas">
+  <div class="wrap">
     {{ partial "section-head.html" (dict "title" (i18n "researchAreas") "id" "home-areas" "href" $researchHref "link" (i18n "allResearch")) }}
-    <div class="home-grid home-grid--areas">
-      {{- range . }}
-      {{ partial "area-card.html" . }}
+    <ol class="home-areas__list">
+      {{- range $i, $a := . }}
+      <li>
+        <a class="home-area" href="{{ $a.RelPermalink }}">
+          <span class="home-area__n" aria-hidden="true">{{ partial "digits.html" (printf "%02d" (add $i 1)) }}</span>
+          <div class="home-area__body">
+            <h3>{{ $a.Title }}</h3>
+            {{- with partial "loc.html" (dict "m" $a.Params "k" "summary") }}
+            <p>{{ . }}</p>
+            {{- end }}
+          </div>
+          {{ partial "icon.html" (dict "name" "arrow" "size" 20 "class" "home-area__go") }}
+        </a>
+      </li>
       {{- end }}
-    </div>
+    </ol>
   </div>
 </section>
 {{- end }}
@@ -46,27 +128,67 @@
 {{- $peopleHref := .RelPermalink }}
 {{- $current := where .Pages "Params.status" "ne" "alumni" }}
 {{- $faculty := (where $current "Params.role" "faculty").ByWeight }}
-{{- $members := slice }}
-{{- range $role := slice "postdoc" "phd" "msc" "bsc" "staff" }}
-  {{- range (where $current "Params.role" $role).ByWeight }}{{ $members = $members | append . }}{{ end }}
+{{- /* Students under one heading; postdocs and staff, if any, under their own. */}}
+{{- $groups := slice }}
+{{- range $g := slice (dict "key" "students" "roles" (slice "phd" "msc" "bsc")) (dict "key" "postdoc" "roles" (slice "postdoc")) (dict "key" "staff" "roles" (slice "staff")) }}
+  {{- $members := slice }}
+  {{- range $role := $g.roles }}{{ range (where $current "Params.role" $role).ByWeight }}{{ $members = $members | append . }}{{ end }}{{ end }}
+  {{- with $members }}{{ $groups = $groups | append (dict "key" $g.key "pages" .) }}{{ end }}
 {{- end }}
-{{- if or $faculty $members }}
-<section class="section section--lg" aria-labelledby="home-people">
-  <div class="wrap home-people">
-    {{ partial "section-head.html" (dict "title" (i18n "people") "id" "home-people" "href" $peopleHref "link" (i18n "allPeople")) }}
+{{- $alumni := sort (where .Pages "Params.status" "alumni").ByWeight "Params.end_year" "desc" }}
+{{- if or $faculty $groups $alumni }}
+<section class="home-sec home-team" aria-labelledby="home-team">
+  <div class="wrap">
+    {{ partial "section-head.html" (dict "title" (i18n "home_team") "id" "home-team" "href" $peopleHref "link" (i18n "allPeople")) }}
     {{- with $faculty }}
-    <div class="grid people-grid people-grid--feature">
+    <h3 class="home-team__label">{{ i18n "deg_faculty" }}</h3>
+    <div class="home-faculty">
       {{- range . }}
-      {{ partial "person-card.html" (dict "page" . "variant" "feature") }}
+      {{- $name := .Title }}
+      {{- $cv := partial "loc.html" (dict "m" .Params "k" "cv") | default .Params.cv }}
+      <article class="home-fac">
+        {{ partial "portrait.html" (dict "page" . "class" "home-fac__photo") }}
+        <div class="home-fac__body">
+          <h4><a class="stretched" href="{{ .RelPermalink }}">{{ $name }}</a></h4>
+          {{- with partial "loc.html" (dict "m" .Params "k" "title") }}
+          <p class="home-fac__title">{{ . }}</p>
+          {{- end }}
+          {{- with partial "loc.html" (dict "m" .Params "k" "interests") }}
+          <p class="home-fac__interests">{{ delimit . " · " }}</p>
+          {{- end }}
+          {{- if or $cv .Params.email .Params.scholar }}
+          <p class="home-fac__links">
+            {{- with $cv }}<a href="{{ partial "pages-url.html" . }}">{{ i18n "home_cv" }}<span class="visually-hidden">: {{ $name }}</span></a>{{ end }}
+            {{- with .Params.email }}<a href="mailto:{{ . }}">{{ i18n "email" }}<span class="visually-hidden">: {{ $name }}</span></a>{{ end }}
+            {{- with .Params.scholar }}<a href="{{ . }}"><span lang="en">Google Scholar</span><span class="visually-hidden">: {{ $name }}</span></a>{{ end }}
+          </p>
+          {{- end }}
+        </div>
+      </article>
       {{- end }}
     </div>
     {{- end }}
-    {{- with $members }}
-    <div class="grid people-grid">
-      {{- range . }}
-      {{ partial "person-card.html" (dict "page" . "variant" "compact") }}
+    {{- range $groups }}
+    <h3 class="home-team__label">{{ i18n .key }}</h3>
+    <div class="home-students">
+      {{- range .pages }}
+      <article class="home-student">
+        {{ partial "portrait.html" (dict "page" . "class" "home-student__photo") }}
+        <h4><a class="stretched" href="{{ .RelPermalink }}">{{ .Title }}</a></h4>
+        {{- with partial "people-role-short.html" . }}
+        <p class="home-student__deg">{{ . }}</p>
+        {{- end }}
+        {{- with partial "loc.html" (dict "m" .Params "k" "thesis") }}
+        <p class="home-student__thesis">{{ . }}</p>
+        {{- end }}
+      </article>
       {{- end }}
     </div>
+    {{- end }}
+    {{- with $alumni }}
+    <p class="home-alumni"><strong>{{ i18n "alumni" }}:</strong>
+      {{- range $i, $a := . }}{{ if $i }} ·{{ end }} <a href="{{ $a.RelPermalink }}">{{ $a.Title }}</a>{{ with partial "people-degree.html" $a }} ({{ . }}){{ end }}{{ end -}}
+    </p>
     {{- end }}
   </div>
 </section>
@@ -76,7 +198,7 @@
 {{- with partial "home-pubs.html" 6 }}
 {{- $pubsHref := "" }}
 {{- with partial "published.html" "publications" }}{{ $pubsHref = .RelPermalink }}{{ end }}
-<section class="section section--lg home-pubs" aria-labelledby="home-pubs">
+<section class="home-sec home-band home-pubs" aria-labelledby="home-pubs">
   <div class="wrap">
     {{ partial "section-head.html" (dict "title" (i18n "recentPubs") "id" "home-pubs" "href" $pubsHref "link" (i18n "allPubs")) }}
     <div class="home-pubs__grid">
@@ -91,26 +213,61 @@
 {{- with partial "published.html" "projects" }}
 {{- $projectsHref := .RelPermalink }}
 {{- $all := .RegularPages.ByWeight }}
-{{- $shown := first 4 (where $all "Params.status" "active") }}
+{{- $shown := first 3 (where $all "Params.status" "active") }}
 {{- $title := i18n "activeProjects" }}
 {{- if not $shown }}
   {{- /* No active project: show the newest ones — by date when projects carry dates, else in list (weight) order. */}}
   {{- $recent := $all }}
   {{- range $all }}{{ if not .Date.IsZero }}{{ $recent = $all.ByDate.Reverse }}{{ end }}{{ end }}
-  {{- $shown = first 2 $recent }}
+  {{- $shown = first 3 $recent }}
   {{- $title = i18n "home_recentProjects" }}
 {{- end }}
 {{- with $shown }}
-<section class="section section--lg section--end" aria-labelledby="home-projects">
+<section class="home-sec home-projects" aria-labelledby="home-projects">
   <div class="wrap">
     {{ partial "section-head.html" (dict "title" $title "id" "home-projects" "href" $projectsHref "link" (i18n "allProjects")) }}
-    <div class="home-grid home-grid--projects">
+    <div class="home-projects__grid">
       {{- range . }}
-      {{ partial "project-card.html" . }}
+      {{- $areas := slice }}
+      {{- range .Params.areas }}{{ with index $areaData . }}{{ with partial "loc.html" (dict "m" . "k" "title") }}{{ $areas = $areas | append . }}{{ end }}{{ end }}{{ end }}
+      <article class="home-project{{ if .Params.image }} home-project--image{{ end }}">
+        {{- with .Params.image }}
+        <img class="home-project__img" src="{{ partial "pages-url.html" . }}" alt="" loading="lazy" decoding="async">
+        {{- end }}
+        {{- with $areas }}
+        <p class="home-project__areas">{{ delimit . " · " }}</p>
+        {{- end }}
+        <h3><a class="stretched" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        {{- with partial "loc.html" (dict "m" .Params "k" "summary") }}
+        <p class="home-project__text">{{ . }}</p>
+        {{- end }}
+      </article>
       {{- end }}
     </div>
   </div>
 </section>
 {{- end }}
+{{- end }}
+
+{{- with $join }}
+<section class="home-join" aria-labelledby="home-join">
+  <div class="wrap home-join__grid">
+    <div class="home-join__text">
+      <h2 id="home-join">{{ .Title }}</h2>
+      <p>{{ i18n "ctaJoinText" }}</p>
+      <a class="btn home-join__btn" href="{{ .RelPermalink }}">{{ i18n "home_joinButton" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+    </div>
+    {{- with .Params.requirements }}
+    <div class="home-join__reqs">
+      <h3>{{ i18n "pages_requirements" }}</h3>
+      <ol>
+        {{- range $i, $r := . }}
+        <li><span class="home-join__n" aria-hidden="true">{{ partial "digits.html" (printf "%02d" (add $i 1)) }}</span><span>{{ $r }}</span></li>
+        {{- end }}
+      </ol>
+    </div>
+    {{- end }}
+  </div>
+</section>
 {{- end }}
 {{ end }}

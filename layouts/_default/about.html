@@ -1,108 +1,128 @@
 {{ define "main" }}
-{{- $research := site.GetPage "research" -}}
-{{- $peopleHref := "" }}{{ with site.GetPage "people" }}{{ $peopleHref = .RelPermalink }}{{ end -}}
-{{- $faculty := partial "pages-faculty.html" . -}}
-<header class="page-head">
-  <div class="wrap">
-    <h1>{{ .Title }}</h1>
-    {{- with .Params.lead }}
-    <p class="lead">{{ . }}</p>
-    {{- end }}
-    {{- with .Content }}
-    <div class="prose pg-intro">{{ . }}</div>
-    {{- end }}
-  </div>
-</header>
+{{- /* About: introduction with key facts, laboratories and testbeds (#labs), research areas (#areas), then the group's
+  location (#location). Each block shows only when its data exists. */ -}}
+{{- $research := partial "published.html" "research" -}}
+{{- $contact := partial "published.html" "contact" -}}
+{{- $areas := slice }}{{ with $research }}{{ $areas = .RegularPages.ByWeight }}{{ end -}}
+{{- $hours := "" }}{{ with site.GetPage "contact" }}{{ $hours = .Params.office_hours }}{{ end -}}
 
-{{- with .Params.facts }}
-<section class="section pg-section-sm" aria-label="{{ i18n "pages_atAGlance" }}">
-  <div class="wrap">
-    <dl class="pg-facts">
+{{- /* Facts: "from" fills a value from the site, "value" is typed text (added after a filled-in value). */ -}}
+{{- $facts := slice -}}
+{{- range .Params.facts -}}
+  {{- $auto := "" -}}
+  {{- with .from -}}
+    {{- if eq . "department" }}{{ $auto = site.Params.department -}}
+    {{- else if eq . "faculty" }}{{ $auto = site.Params.faculty -}}
+    {{- else if eq . "faculty_count" }}{{ with len (partial "pages-faculty.html" $) }}{{ $auto = partial "digits.html" (i18n "pages_facultyCount" .) }}{{ end -}}
+    {{- else if eq . "areas_count" }}{{ with len $areas }}{{ $auto = partial "digits.html" (i18n "pages_areasCount" .) }}{{ end -}}
+    {{- else }}{{ warnf "about: unknown facts.from %q" . }}{{ end -}}
+  {{- end -}}
+  {{- $value := delimit (slice $auto (.value | default "")) " · " | strings.TrimPrefix " · " | strings.TrimSuffix " · " -}}
+  {{- if and .label $value }}{{ $facts = $facts | append (dict "label" .label "value" $value) }}{{ end -}}
+{{- end -}}
+
+{{ partial "page-head.html" (dict "page" . "kicker" (i18n "nav_about")) }}
+
+{{- if or .Content $facts }}
+<section class="pg-sec" id="intro" aria-labelledby="intro-title">
+  <div class="wrap pg-intro">
+    <div class="pg-intro-text">
+      <h2 class="pg-h2" id="intro-title">{{ i18n "pages_intro" }}</h2>
+      {{ .Content }}
+    </div>
+    {{- with $facts }}
+    <dl class="pg-dl pg-dl--facts">
       {{- range . }}
-      {{- $value := partial "digits.html" .value }}
-      {{- $label := .label }}
-      <div>
-        <dt>{{ $label }}</dt>
-        <dd>
-          {{- with partial "pages-href.html" .href -}}
-          <a href="{{ . }}">{{ $value }}<span class="visually-hidden"> {{ $label }}</span>{{ partial "icon.html" (dict "name" (cond (hasPrefix . "http") "external" "arrow") "size" 20) }}</a>
-          {{- else -}}
-          {{ $value }}
-          {{- end -}}
-        </dd>
-      </div>
+      <div><dt>{{ .label }}</dt><dd>{{ .value }}</dd></div>
       {{- end }}
     </dl>
+    {{- end }}
   </div>
 </section>
 {{- end }}
-
-{{- with $research }}{{ with .Pages.ByWeight }}
-<section class="section" id="areas" aria-labelledby="areas-title">
-  <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "researchAreas") "id" "areas-title" "href" $research.RelPermalink "link" (i18n "allResearch")) }}
-    <ul class="pg-areas">
-      {{- range . }}
-      <li>{{ partial "pages-area-row.html" (dict "page" . "summary" true) }}</li>
-      {{- end }}
-    </ul>
-  </div>
-</section>
-{{- end }}{{ end }}
 
 {{- with .Params.labs }}
-<section class="section" id="labs" aria-labelledby="labs-title">
+<section class="pg-sec pg-sec--band" id="labs" aria-labelledby="labs-title">
   <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "pages_labs") "id" "labs-title") }}
-    <div class="grid pg-labs">
-      {{- range . }}
-      {{- $alt := .alt | default "" }}
-      <article class="pg-lab{{ if .image }} pg-lab--image{{ end }}">
-        {{- with .image }}
-        <img src="{{ partial "pages-url.html" . }}" alt="{{ $alt }}" loading="lazy" decoding="async">
-        {{- end }}
-        <div class="text">
-          <h3>{{ .title }}</h3>
-          {{- with .text }}
+    <h2 class="pg-h2" id="labs-title">{{ i18n "pages_labs" }}</h2>
+    <p class="pg-sub">{{ i18n "pages_labsNote" }}</p>
+    <ol class="pg-labs">
+      {{- range $i, $l := . }}
+      <li class="pg-lab">
+        <div class="pg-lab-head">
+          <span class="pg-num" aria-hidden="true">{{ partial "digits.html" (printf "%02d" (add $i 1)) }}</span>
+          <div>
+            <h3>{{ $l.title }}</h3>
+            {{- if $l.remote }}
+            <p class="pg-lab-remote">{{ i18n "pages_remoteAccess" }}</p>
+            {{- end }}
+          </div>
+        </div>
+        <div class="pg-lab-body">
+          {{- with $l.text }}
           <p>{{ . }}</p>
           {{- end }}
+          {{- with partial "pages-href.html" $l.url }}
+          <a class="pg-go" href="{{ . }}" aria-label="{{ i18n "pages_linkFor" (dict "Name" (i18n "pages_labWebsite") "Title" $l.title) }}">{{ i18n "pages_labWebsite" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+          {{- end }}
+          {{- with $l.tools }}
+          <ul class="pg-tools" lang="en">
+            {{- range . }}
+            <li>{{ . }}</li>
+            {{- end }}
+          </ul>
+          {{- end }}
         </div>
-      </article>
+      </li>
       {{- end }}
-    </div>
+    </ol>
   </div>
 </section>
 {{- end }}
 
-{{- with $faculty }}
-<section class="section" id="faculty" aria-labelledby="faculty-title">
+{{- with $areas }}
+<section class="pg-sec" id="areas" aria-labelledby="areas-title">
   <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "faculty") "id" "faculty-title" "href" $peopleHref "link" (i18n "allPeople")) }}
-    <div class="grid pg-faculty">
-      {{- range . }}
-      {{ partial "person-card.html" (dict "page" . "variant" "feature") }}
-      {{- end }}
+    <div class="pg-head">
+      <h2 class="pg-h2" id="areas-title">{{ i18n "researchAreas" }}</h2>
+      <a class="pg-more" href="{{ $research.RelPermalink }}">{{ i18n "allResearch" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
     </div>
+    <ol class="pg-areas">
+      {{- range $i, $a := . }}
+      <li>{{ partial "pages-area-row.html" (dict "page" $a "summary" true "n" (add $i 1)) }}</li>
+      {{- end }}
+    </ol>
   </div>
 </section>
 {{- end }}
 
 {{- with site.Params.address }}
-<section class="section" id="location" aria-labelledby="location-title">
-  <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "pages_location") "id" "location-title") }}
-    <div class="pg-place">
-      <div class="pg-place-text">
-        <span class="icon-tile">{{ partial "icon.html" (dict "name" "pin" "size" 24) }}</span>
-        <address>{{ . }}</address>
-      </div>
-      {{- with site.GetPage "contact" }}
-      <a class="btn btn--secondary" href="{{ .RelPermalink }}">{{ i18n "pages_mapAndContact" }}</a>
+<section class="pg-sec pg-sec--band" id="location" aria-labelledby="location-title">
+  <div class="wrap pg-place">
+    <div class="pg-place-text">
+      <h2 class="pg-h2" id="location-title">{{ i18n "pages_location" }}</h2>
+      <address>{{ . }}</address>
+      {{- if or site.Params.email $hours }}
+      <dl class="pg-dl pg-dl--place">
+        {{- with site.Params.email }}
+        <div><dt>{{ i18n "email" }}</dt><dd><a href="mailto:{{ . }}" dir="ltr">{{ . }}</a></dd></div>
+        {{- end }}
+        {{- with $hours }}
+        <div><dt>{{ i18n "pages_hours" }}</dt><dd>{{ . }}</dd></div>
+        {{- end }}
+      </dl>
+      {{- end }}
+      {{- with $contact }}
+      <a class="pg-more pg-place-more" href="{{ .RelPermalink }}">{{ i18n "pages_mapAndContact" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
       {{- end }}
     </div>
+    {{- with site.Params.map }}
+    <div class="pg-map pg-map--about">
+      <div class="pg-map-art">{{ partial "pages-map-art.html" . }}</div>
+      <a class="pg-map-link" href="{{ . }}">{{ i18n "pages_openMap" }}{{ partial "icon.html" (dict "name" "external" "size" 18) }}</a>
+    </div>
+    {{- end }}
   </div>
 </section>
 {{- end }}
-
-<div class="section--end"></div>
 {{ end }}

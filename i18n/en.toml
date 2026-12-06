@@ -440,10 +440,6 @@ other = "Project description"
 other = "Faculty of Engineering"
 [home_city]
 other = "Hamedan"
-[home_admitLabel]
-other = "Admissions"
-[home_admitText]
-other = "MSc and PhD students in all {{ .N }} research areas"
 [home_aboutTitle]
 other = "A research group at {{ .University }}"
 [home_aboutText]

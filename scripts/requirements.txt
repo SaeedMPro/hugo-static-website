@@ -1,3 +1,4 @@
-# Python packages for scripts/check_content.py and the tests in tests/.
+# Python packages for scripts/check_content.py, scripts/intake.py (Pillow resizes photos) and the tests.
 PyYAML==6.0.3
 jsonschema==4.19.2
+Pillow==12.1.1

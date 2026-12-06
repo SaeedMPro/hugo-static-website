@@ -24,7 +24,7 @@ An event counts as upcoming from its calendar day onwards, in Tehran time.
 
 ## People
 
-Copy `data/people/kaviani.yaml` (a full faculty record) or `data/people/ahmadi.yaml` (the smallest record) to `data/people/<id>.yaml`. The file name is the URL: `karimi.yaml` becomes `/people/karimi/`.
+Members can send their own details through the [profile form](profile-form.md), which opens a pull request. To add someone by hand, copy `data/people/kaviani.yaml` (a full faculty record) or `data/people/ahmadi.yaml` (the smallest record) to `data/people/<id>.yaml`. The file name is the URL: `karimi.yaml` becomes `/people/karimi/`.
 
 Only `name_fa`, `name_en` and `role` are required. A person who sends only a photo and a bio still gets a complete page.
 

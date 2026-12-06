@@ -2,7 +2,7 @@
 title: "دربارهٔ گروه"
 translationKey: "about"
 layout: "about"
-lead: "گروه پژوهشی شبکه‌های کامپیوتری (MCTN) بخشی از گروه مهندسی کامپیوتر دانشکده فنی و مهندسی دانشگاه بوعلی سیناست."
+lead: "پژوهش در شبکه‌های کامپیوتری، در گروه مهندسی کامپیوتر دانشگاه بوعلی سینا."
 # Facts beside the introduction, in order. Each row has a label and a value. Instead of typing a value, "from" fills it
 # from the site: department and faculty (the site params of that name in hugo.toml), faculty_count (the number of
 # current faculty members) or areas_count (the number of research areas). "value" is plain text; with "from" it is

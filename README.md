@@ -118,9 +118,10 @@ assets/         CSS and JavaScript, processed by Hugo
 static/         Files served as they are: font, favicon, photos, CVs, papers
 i18n/           Interface strings
 schemas/        JSON Schema for every data file
-scripts/        Content checker
+scripts/        Content checker; profile form converter
+intake/         Profile form: questions and the Google Apps Script
 tests/          Checker tests and the kitchen-sink build
-docs/           Content guide
+docs/           Content guide; profile form setup
 .github/        CI and deployment workflows
 ```
 
@@ -145,7 +146,7 @@ Before launch, replace the sample data and set `demo = false`. From then on, the
 
 ## Editing content
 
-The [content guide](docs/content.md) covers every record type, its fields and the conventions to follow. In short:
+Members update their own profile through the [profile form](docs/profile-form.md): each answer becomes a pull request to review. The [content guide](docs/content.md) covers every record type, its fields and the conventions to follow. In short:
 
 - Add a person, project, research area or event as a new file in `data/<collection>/`.
 - Add a paper, course or resource as a list item in its `data/*.yaml` file.

@@ -5,7 +5,7 @@ description: Use when adding, editing or removing content on the MCTN Hugo site 
 
 # Editing MCTN site content
 
-Bilingual Hugo site: Persian at `/` (`content/fa`), English at `/en/` (`content/en`), shared records in `data/`. Full field lists are in `docs/content.md`, and the architecture is in `README.md`. Read the relevant section before adding a record. Do not add a database, a framework or new page types.
+Bilingual Hugo site: Persian at `/` (`content/fa`), English at `/en/` (`content/en`), shared records in `data/`. Full field lists are in `docs/content.md`, and the architecture is in `README.md`. Pull requests labelled `profile` come from the profile form (`docs/profile-form.md`, `scripts/intake.py`): review them like any content change. Read the relevant section before adding a record. Do not add a database, a framework or new page types.
 
 ## Rules that are easy to get wrong
 

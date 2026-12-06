@@ -21,12 +21,15 @@
   position: relative; isolation: isolate; overflow: hidden;
   background: var(--night); color: var(--on-night);
 }
+/* The scene holds the drawing and the pulse layer (home-pulses.html): both crop the same way, so pulses sit on the traces. */
+.home-head__scene { position: absolute; inset: -1.5rem; z-index: -1; pointer-events: none; }
+[dir="rtl"] .home-head__scene { transform: scaleX(-1); }
 .home-head__art {
-  position: absolute; inset: -1.5rem; z-index: -1;
+  position: absolute; inset: 0;
   background: var(--hero-art) right center / cover no-repeat;
   filter: blur(3px); opacity: 0.55;
 }
-[dir="rtl"] .home-head__art { transform: scaleX(-1); }
+.home-pulses { position: absolute; inset: 0; display: none; width: 100%; height: 100%; }
 /* Keeps the text side dark enough for the body copy, whatever lies under it. */
 .home-head::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -67,7 +70,9 @@
 .home-about h2 { margin-bottom: 1.375rem; text-wrap: balance; }
 .home-about__lead { margin: 0; font-size: 1.0625rem; color: var(--ink-2); }
 .home-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.25rem; }
-.home-facts > div { padding-top: 0.75rem; border-top: 2px solid var(--ink); }
+.home-facts > div { position: relative; padding-top: 0.75rem; }
+.home-facts > div::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 2px; background: var(--ink); transform-origin: left; }
+[dir="rtl"] .home-facts > div::before { transform-origin: right; }
 .home-facts dt { font-size: clamp(1.75rem, 1.5625rem + 0.76vw, 2.25rem); font-weight: 800; line-height: 1.2; }
 .home-facts dd { margin: 0.375rem 0 0; font-size: 0.875rem; line-height: 1.6; color: var(--muted); }
 .home-about__text .home-more { margin-top: 1.25rem; }
@@ -181,4 +186,79 @@
   .home-join { background: none; color: #000000; }
   .home-join h2, .home-join p, .home-join h3 { color: #000000; }
   .home-join__btn { display: none; }
+}
+
+/* Motion. Nothing here runs for prefers-reduced-motion: the page is then fully static and fully visible.
+   - Hero: the text rises in on load; the scene fades in, drifts slowly and follows the pointer (--px/--py from site.js);
+     pulses run out of the chip along the traces, and a ring beats on the chip. Paused while the hero is off screen.
+   - Scroll: site.js adds .reveal to <html> and .is-in to each [data-reveal] block as it enters the viewport;
+     [data-reveal="stagger"] reveals its children one after another (--i from site.js). The facts count up there too.
+   - Hover: a rule runs along the top of research-area rows, projects and papers; portraits zoom a little; arrows nudge. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-head__scene {
+    translate: var(--px, 0px) var(--py, 0px); transition: translate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: home-scene-in 1.8s ease-out both, home-drift 32s ease-in-out 1.8s infinite alternate;
+  }
+  /* Fades out towards the text (left in the drawing's own space; the scene flip puts it on the right in Persian). */
+  .home-pulses {
+    display: block; filter: drop-shadow(0 0 5px rgba(168, 230, 245, 0.9));
+    -webkit-mask-image: linear-gradient(to right, transparent 48%, #000 70%); mask-image: linear-gradient(to right, transparent 48%, #000 70%);
+  }
+  .home-pulses__runs path {
+    fill: none; stroke: #c9f1fb; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 7 100; stroke-dashoffset: 7;
+    opacity: 0; animation: home-run var(--dur, 7s) linear var(--delay, 0s) infinite;
+  }
+  .home-pulses__runs .amber { stroke: var(--night-signal); }
+  .home-pulses__beat {
+    fill: none; stroke: #a8e6f5; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center;
+    animation: home-beat 3.6s ease-out infinite;
+  }
+  .home-pulses__beat--late { animation-delay: 1.8s; }
+  .home-head.is-off .home-head__scene, .home-head.is-off .home-pulses * { animation-play-state: paused; }
+
+  .home-head__main > * { animation: home-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .home-head__main > :nth-child(2) { animation-delay: 0.1s; }
+  .home-head__main > :nth-child(3) { animation-delay: 0.22s; }
+  .home-head__main > :nth-child(4) { animation-delay: 0.36s; }
+
+  .reveal [data-reveal]:not([data-reveal="stagger"]), .reveal [data-reveal="stagger"] > * {
+    transition: opacity 0.7s ease, translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  .reveal [data-reveal]:not([data-reveal="stagger"]):not(.is-in), .reveal [data-reveal="stagger"]:not(.is-in) > * { opacity: 0; translate: 0 1.5rem; }
+  .reveal .home-facts > div::before { transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 120ms + 0.15s); }
+  .reveal .home-facts:not(.is-in) > div::before { transform: scaleX(0); }
+
+  .home-area, .home-project:not(.home-project--image), .home-pubs__grid > .pub { position: relative; }
+  .home-area::before, .home-project:not(.home-project--image)::before, .home-pubs__grid > .pub::before {
+    content: ""; position: absolute; inset-inline: 0; top: -1px; height: 2px; background: var(--primary);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [dir="rtl"] .home-area::before, [dir="rtl"] .home-project:not(.home-project--image)::before, [dir="rtl"] .home-pubs__grid > .pub::before { transform-origin: right; }
+  .home-area:hover::before, .home-area:focus-visible::before, .home-project:hover::before, .home-project:focus-within::before,
+  .home-pubs__grid > .pub:hover::before { transform: scaleX(1); }
+  .home-fac__photo > *, .home-student__photo > * { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .home-fac:hover .home-fac__photo > *, .home-student:hover .home-student__photo > * { transform: scale(1.05); }
+  .home-area__go, .home-head__join .icon, .home-join__btn .icon, .home-more .icon, .home-sec .section-head .more .icon { transition: translate 0.25s ease; }
+  .home-area:hover .home-area__go, .home-head__join:hover .icon, .home-join__btn:hover .icon, .home-more:hover .icon, .home-sec .section-head .more:hover .icon { translate: 4px 0; }
+  [dir="rtl"] .home-area:hover .home-area__go, [dir="rtl"] .home-head__join:hover .icon, [dir="rtl"] .home-join__btn:hover .icon,
+  [dir="rtl"] .home-more:hover .icon, [dir="rtl"] .home-sec .section-head .more:hover .icon { translate: -4px 0; }
+}
+@keyframes home-scene-in { from { opacity: 0; } }
+@keyframes home-drift { from { scale: 1; } to { scale: 1.06; } }
+@keyframes home-rise { from { opacity: 0; translate: 0 1.125rem; } }
+@keyframes home-run {
+  0% { stroke-dashoffset: 7; opacity: 0; }
+  5% { opacity: 1; }
+  52% { opacity: 1; }
+  58% { stroke-dashoffset: -100; opacity: 0; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes home-beat {
+  0% { opacity: 0.85; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.9); }
+}
+@media print {
+  .reveal [data-reveal], .reveal [data-reveal] > * { opacity: 1 !important; translate: none !important; }
+  .home-head__scene { display: none; }
 }

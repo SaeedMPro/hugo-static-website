@@ -8,9 +8,13 @@
 {{- $areaData := site.Data.areas | default dict }}
 
 {{- /* Hero: a navy band in both colour schemes, with an original circuit drawing (assets/img/hero-network.svg) blurred
-  behind the text. */}}
-<header class="home-head" style="{{ printf "--hero-art: url(%s)" $art.RelPermalink | safeCSS }}">
-  <div class="home-head__art" aria-hidden="true"></div>
+  behind the text, and data pulses running along its traces (home-pulses.html). The scene drifts slowly and follows
+  the pointer a little (site.js); the text rises in on load. All motion stops for prefers-reduced-motion. */}}
+<header class="home-head" style="{{ printf "--hero-art: url(%s)" $art.RelPermalink | safeCSS }}" data-hero>
+  <div class="home-head__scene" aria-hidden="true">
+    <div class="home-head__art"></div>
+    {{ partial "home-pulses.html" . }}
+  </div>
   <div class="wrap home-head__main">
     {{- $place := slice }}
     {{- range slice site.Params.department (i18n "home_faculty") (i18n "home_city") }}{{ with . }}{{ $place = $place | append . }}{{ end }}{{ end }}
@@ -47,14 +51,14 @@
 {{- with site.GetPage "about" }}{{ with .Params.labs }}{{ $labs = . }}{{ end }}{{ end }}
 <section class="home-sec home-about" id="about" aria-labelledby="home-about-title">
   <div class="wrap home-about__grid">
-    <div class="home-about__text">
+    <div class="home-about__text" data-reveal>
       <p class="home-kicker">{{ i18n "home_aboutLink" }}</p>
       <h2 id="home-about-title">{{ i18n "home_aboutTitle" (dict "University" site.Params.university) }}</h2>
       <p class="home-about__lead">{{ .Params.about_text | default (i18n "home_aboutText") }}</p>
       {{- with $facts }}
-      <dl class="home-facts">
+      <dl class="home-facts" data-reveal="stagger">
         {{- range . }}
-        <div><dt>{{ partial "digits.html" .n }}</dt><dd>{{ .label }}</dd></div>
+        <div><dt data-count="{{ .n }}">{{ partial "digits.html" .n }}</dt><dd>{{ .label }}</dd></div>
         {{- end }}
       </dl>
       {{- end }}
@@ -63,7 +67,7 @@
       {{- end }}
     </div>
     {{- with $labs }}
-    <aside class="home-labs" aria-labelledby="home-labs-title">
+    <aside class="home-labs" aria-labelledby="home-labs-title" data-reveal>
       <h3 id="home-labs-title">{{ i18n "home_labsTitle" }}</h3>
       <ul>
         {{- range . }}
@@ -96,7 +100,7 @@
 <section class="home-sec home-band home-areas" aria-labelledby="home-areas">
   <div class="wrap">
     {{ partial "section-head.html" (dict "title" (i18n "researchAreas") "id" "home-areas" "href" $researchHref "link" (i18n "allResearch")) }}
-    <ol class="home-areas__list">
+    <ol class="home-areas__list" data-reveal="stagger">
       {{- range $i, $a := . }}
       <li>
         <a class="home-area" href="{{ $a.RelPermalink }}">
@@ -135,7 +139,7 @@
     {{ partial "section-head.html" (dict "title" (i18n "home_team") "id" "home-team" "href" $peopleHref "link" (i18n "allPeople")) }}
     {{- with $faculty }}
     <h3 class="home-team__label">{{ i18n "deg_faculty" }}</h3>
-    <div class="home-faculty">
+    <div class="home-faculty" data-reveal="stagger">
       {{- range . }}
       {{- $name := .Title }}
       {{- $cv := partial "loc.html" (dict "m" .Params "k" "cv") | default .Params.cv }}
@@ -163,7 +167,7 @@
     {{- end }}
     {{- range $groups }}
     <h3 class="home-team__label">{{ i18n .key }}</h3>
-    <div class="home-students">
+    <div class="home-students" data-reveal="stagger">
       {{- range .pages }}
       <article class="home-student">
         {{ partial "portrait.html" (dict "page" . "class" "home-student__photo") }}
@@ -194,7 +198,7 @@
 <section class="home-sec home-band home-pubs" aria-labelledby="home-pubs">
   <div class="wrap">
     {{ partial "section-head.html" (dict "title" (i18n "recentPubs") "id" "home-pubs" "href" $pubsHref "link" (i18n "allPubs")) }}
-    <div class="home-pubs__grid">
+    <div class="home-pubs__grid" data-reveal="stagger">
       {{- range . }}
       {{ partial "pub-item.html" (dict "pub" . "open" false) }}
       {{- end }}
@@ -219,7 +223,7 @@
 <section class="home-sec home-projects" aria-labelledby="home-projects">
   <div class="wrap">
     {{ partial "section-head.html" (dict "title" $title "id" "home-projects" "href" $projectsHref "link" (i18n "allProjects")) }}
-    <div class="home-projects__grid">
+    <div class="home-projects__grid" data-reveal="stagger">
       {{- range . }}
       {{- $areas := slice }}
       {{- range .Params.areas }}{{ with index $areaData . }}{{ with partial "loc.html" (dict "m" . "k" "title") }}{{ $areas = $areas | append . }}{{ end }}{{ end }}{{ end }}
@@ -245,7 +249,7 @@
 {{- with $join }}
 <section class="home-join" aria-labelledby="home-join">
   <div class="wrap home-join__grid">
-    <div class="home-join__text">
+    <div class="home-join__text" data-reveal>
       <h2 id="home-join">{{ .Title }}</h2>
       <p>{{ i18n "ctaJoinText" }}</p>
       <a class="btn home-join__btn" href="{{ .RelPermalink }}">{{ i18n "home_joinButton" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
@@ -253,7 +257,7 @@
     {{- with .Params.requirements }}
     <div class="home-join__reqs">
       <h3>{{ i18n "pages_requirements" }}</h3>
-      <ol>
+      <ol data-reveal="stagger">
         {{- range $i, $r := . }}
         <li><span class="home-join__n" aria-hidden="true">{{ partial "digits.html" (printf "%02d" (add $i 1)) }}</span><span>{{ $r }}</span></li>
         {{- end }}

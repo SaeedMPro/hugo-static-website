@@ -176,3 +176,76 @@
     });
   }
 })();
+
+// Home page motion (layouts/index.html, styles at the end of assets/css/sections/home.css). Nothing runs for
+// prefers-reduced-motion or without IntersectionObserver: the page then stays static and fully visible.
+(function () {
+  'use strict';
+  if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var root = document.documentElement;
+
+  // Facts count up from zero to their value, in the page's digits; the original text is put back at the end.
+  var fmt = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat(root.lang || 'en') : null;
+  function countUp(scope) {
+    if (!fmt) return;
+    scope.querySelectorAll('[data-count]').forEach(function (el) {
+      var n = parseInt(el.getAttribute('data-count'), 10);
+      if (!(n > 0) || el.hasAttribute('data-counted')) return;
+      el.setAttribute('data-counted', '');
+      var final = el.textContent, dur = 700 + Math.min(n, 20) * 60, t0 = 0;
+      function step(t) {
+        if (!t0) t0 = t;
+        var p = Math.min(1, (t - t0) / dur);
+        el.textContent = p < 1 ? fmt.format(Math.round((1 - Math.pow(1 - p, 3)) * n)) : final;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      el.textContent = fmt.format(0);
+      requestAnimationFrame(step);
+    });
+  }
+
+  // Reveal on scroll. Blocks already on screen at load are shown at once, before .reveal is set, so nothing flickers.
+  var blocks = document.querySelectorAll('[data-reveal], .home-sec .section-head, .home-team__label, .home-alumni');
+  if (blocks.length) {
+    var vh = window.innerHeight;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        countUp(e.target);
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+    blocks.forEach(function (el) {
+      if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '');
+      if (el.getAttribute('data-reveal') === 'stagger') {
+        Array.prototype.forEach.call(el.children, function (c, i) { c.style.setProperty('--i', Math.min(i, 8)); });
+      }
+      var r = el.getBoundingClientRect();
+      if (r.top < vh && r.bottom > 0) { el.classList.add('is-in'); countUp(el); } else { io.observe(el); }
+    });
+    root.classList.add('reveal');
+  }
+
+  // Hero: the scene follows a mouse pointer a little, and its animations pause while the hero is off screen.
+  var hero = document.querySelector('[data-hero]');
+  var scene = hero && hero.querySelector('.home-head__scene');
+  if (!scene) return;
+  new IntersectionObserver(function (entries) {
+    hero.classList.toggle('is-off', !entries[0].isIntersecting);
+  }).observe(hero);
+  if (!matchMedia('(pointer: fine)').matches) return;
+  var frame = 0, px = 0, py = 0;
+  function apply() {
+    frame = 0;
+    scene.style.setProperty('--px', px.toFixed(1) + 'px');
+    scene.style.setProperty('--py', py.toFixed(1) + 'px');
+  }
+  hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect();
+    px = ((e.clientX - r.left) / r.width - 0.5) * -28;
+    py = ((e.clientY - r.top) / r.height - 0.5) * -18;
+    if (!frame) frame = requestAnimationFrame(apply);
+  });
+  hero.addEventListener('pointerleave', function () { px = 0; py = 0; if (!frame) frame = requestAnimationFrame(apply); });
+})();

@@ -305,7 +305,7 @@ Delete both language files together.
 
 These pages already exist. Change both `content/fa/` and `content/en/`, and keep `translationKey` and `layout`.
 
-- Home, `_index.md`: `description` (footer and default meta description), `hero_title` (the page heading), `hero_lead`. The About summary and labs (from the About page), research areas, current people, the six newest papers, and active projects are filled from data.
+- Home, `_index.md`: `description` (footer and default meta description), `hero_title` (the page heading), `hero_lead`. The About summary and labs (from the About page), research areas, current people, the six newest papers, and active projects are filled from data. The page is animated: data pulses run along the hero drawing (`layouts/partials/home-pulses.html`), and blocks marked `data-reveal` fade in as they scroll into view (`data-reveal="stagger"` reveals a list item by item). The styles are at the end of `assets/css/sections/home.css` and the script at the end of `assets/js/site.js`. All motion stops for visitors who turn on reduced motion in their system settings.
 - About, `layout: about`: `lead`, the introduction as the Markdown body, `facts` and `labs`.
   - `facts` rows have a `label` and a `value`, or `from` to fill the value from the site: `department` or `faculty` (the params of that name in `hugo.toml`), `faculty_count` or `areas_count`. With `from`, `value` is added after the filled-in value. A row with no value is left out.
   - `labs` entries have `title`, `text`, `short` (the one-line version for the home page), `remote: true` for a lab used from a distance, `url` (empty for no link) and `tools` (software names, shown as tags). Labs are text only: no photos.

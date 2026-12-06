@@ -1,0 +1,22 @@
+{{- /* Hero animation layer: data pulses that run out of the chip along the circuit traces of assets/img/hero-network.svg
+  (same viewBox and cropping, so they sit on the drawn traces), and a ring that beats on the chip. Decorative only:
+  the parent is aria-hidden, and the CSS turns it off for prefers-reduced-motion. --dur and --delay vary the timing. */ -}}
+<svg class="home-pulses" viewBox="0 0 1600 640" preserveAspectRatio="xMaxYMid slice" focusable="false">
+  <rect class="home-pulses__beat" x="1156" y="286" width="68" height="68" rx="10"/>
+  <rect class="home-pulses__beat home-pulses__beat--late" x="1156" y="286" width="68" height="68" rx="10"/>
+  <g class="home-pulses__runs">
+    <path pathLength="100" style="--dur:6.5s;--delay:-0.4s" d="M1246 320 L1572 320 L1823 68"/>
+    <path pathLength="100" style="--dur:7.5s;--delay:-3.1s" d="M1162 348 L1069 441 L1069 595"/>
+    <path pathLength="100" class="amber" style="--dur:8s;--delay:-1.6s" d="M1190 280 L1190 97 L1365 -78"/>
+    <path pathLength="100" style="--dur:7s;--delay:-5.2s" d="M1218 348 L1454 584 L1673 584"/>
+    <path pathLength="100" style="--dur:9s;--delay:-2.4s" d="M1118 320 L847 320 L732 205"/>
+    <path pathLength="100" class="amber" style="--dur:6.8s;--delay:-4.4s" d="M1218 292 L1293 217 L1385 217 L1480 311"/>
+    <path pathLength="100" style="--dur:8.4s;--delay:-0.9s" d="M1190 360 L1190 485 L1309 605"/>
+    <path pathLength="100" style="--dur:7.8s;--delay:-6.3s" d="M1162 292 L1025 155 L1025 -47"/>
+    <path pathLength="100" style="--dur:6.2s;--delay:-2.9s" d="M1262 320 L1427 320 L1539 432"/>
+    <path pathLength="100" class="amber" style="--dur:9.4s;--delay:-7.1s" d="M1150 360 L1027 483 L1027 616 L915 729"/>
+    <path pathLength="100" style="--dur:8.8s;--delay:-3.8s" d="M1230 360 L1314 444 L1314 604 L1432 722"/>
+    <path pathLength="100" style="--dur:10s;--delay:-5.8s" d="M1150 320 L985 320 L851 186 L653 186"/>
+    <path pathLength="100" style="--dur:7.2s;--delay:-1.2s" d="M1241 269 L1383 127 L1631 127 L1800 -42"/>
+  </g>
+</svg>

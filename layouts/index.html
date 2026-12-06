@@ -1,11 +1,27 @@
 {{ define "main" }}
-{{- /* Home: a plain page heading (group, department, university, research areas), then research areas, people,
+{{- /* Home: a navy heading band (group, department, university, research areas, Join and About links), then research areas, people,
   recent publications and active projects, all filled from data. Each block links to its published section only. */ -}}
-<header class="page-head home-head">
+{{- /* The hero is a navy band in both colour schemes: an original circuit drawing (assets/img/hero-network.svg),
+  blurred behind the text, and links to the Join and About pages when they are published. */ -}}
+{{- $art := resources.Get "img/hero-network.svg" | minify | fingerprint }}
+{{- $join := partial "published.html" "join" }}
+{{- $about := partial "published.html" "about" }}
+<header class="page-head home-head home-head--night" style="{{ printf "--hero-art: url(%s)" $art.RelPermalink | safeCSS }}">
+  <div class="home-head__art" aria-hidden="true"></div>
   <div class="wrap">
     <h1>{{ .Params.hero_title | default .Title }}</h1>
     {{- with .Params.hero_lead | default .Description }}
     <p class="lead">{{ . }}</p>
+    {{- end }}
+    {{- if or $join $about }}
+    <div class="actions">
+      {{- with $join }}
+      <a class="btn btn--lg home-head__join" href="{{ .RelPermalink }}">{{ .LinkTitle }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+      {{- end }}
+      {{- with $about }}
+      <a class="btn btn--lg home-head__about" href="{{ .RelPermalink }}">{{ i18n "home_aboutLink" }}</a>
+      {{- end }}
+    </div>
     {{- end }}
   </div>
 </header>
@@ -57,13 +73,13 @@
 {{- end }}
 {{- end }}
 
-{{- with partial "home-pubs.html" 5 }}
+{{- with partial "home-pubs.html" 6 }}
 {{- $pubsHref := "" }}
 {{- with partial "published.html" "publications" }}{{ $pubsHref = .RelPermalink }}{{ end }}
 <section class="section section--lg home-pubs" aria-labelledby="home-pubs">
   <div class="wrap">
     {{ partial "section-head.html" (dict "title" (i18n "recentPubs") "id" "home-pubs" "href" $pubsHref "link" (i18n "allPubs")) }}
-    <div class="list-card home-pubs__list">
+    <div class="home-pubs__grid">
       {{- range . }}
       {{ partial "pub-item.html" (dict "pub" . "open" false) }}
       {{- end }}

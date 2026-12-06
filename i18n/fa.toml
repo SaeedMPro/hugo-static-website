@@ -193,6 +193,7 @@ people_supervisors = "استادان راهنما"
 people_graduated = "دانش‌آموختهٔ {{ .Year }}"
 
 # home
+home_aboutLink = "دربارهٔ گروه"
 home_recentProjects = "پروژه‌های اخیر"
 
 # projects

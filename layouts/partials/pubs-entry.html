@@ -1,7 +1,30 @@
 {{- /* One search-index entry: dict "type" "title" "url" "text" and optional "alt" (a list of names in the other language
-  and other words that should find the entry; matched by search.js, never shown) → a clean dict for jsonify. */ -}}
+  and other words that should find the entry; matched by search.js, never shown) → a clean dict for jsonify.
+  Optional "meta" (a short line above the title) and "photo" (an image path for a person); when they are not given,
+  a publication's meta is its year and type in the citation's language, as in pub-item.html, found by the id after
+  the url's #, and a person's photo is the photo in data/people/<id>.yaml, the id being the url's last part. */ -}}
 {{- $out := dict "type" .type "title" (partial "pubs-plain.html" .title) "url" .url "text" (partial "pubs-plain.html" .text) -}}
 {{- $alt := slice -}}
 {{- range .alt }}{{ with partial "pubs-plain.html" . }}{{ if not (in $alt .) }}{{ $alt = $alt | append . }}{{ end }}{{ end }}{{ end -}}
 {{- with $alt }}{{ $out = merge $out (dict "alt" (delimit . " · ")) }}{{ end -}}
+
+{{- $meta := .meta | default "" -}}
+{{- if and (not $meta) (eq .type "publication") (strings.Contains .url "#") -}}
+  {{- $id := index (split .url "#") 1 -}}
+  {{- range first 1 (where (site.Data.publications | default slice) "id" $id) -}}
+    {{- $plang := .lang | default "en" -}}
+    {{- $type := .type -}}
+    {{- if in (slice "journal" "conference" "thesis" "preprint") .type -}}
+      {{- $type = cond (eq $plang site.Language.Lang) (i18n (cond (eq .type "thesis") "thesisType" .type)) (i18n (printf "filter_other_%s" .type)) -}}
+    {{- end -}}
+    {{- $meta = printf "%s · %s" (partial "digits.html" (dict "v" .year "lang" $plang)) $type -}}
+  {{- end -}}
+{{- end -}}
+{{- with $meta }}{{ $out = merge $out (dict "meta" .) }}{{ end -}}
+
+{{- $photo := .photo | default "" -}}
+{{- if and (not $photo) (eq .type "person") -}}
+  {{- with index (site.Data.people | default dict) (path.Base .url) }}{{ $photo = .photo | default "" }}{{ end -}}
+{{- end -}}
+{{- with $photo }}{{ $out = merge $out (dict "photo" (partial "pages-url.html" .)) }}{{ end -}}
 {{- return $out -}}

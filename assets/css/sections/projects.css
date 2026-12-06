@@ -1,16 +1,60 @@
 /* Projects: the list (/projects/) and each project page (/projects/<id>/).
-   This file is bundled on every page, so every rule hangs off a projects-* class. */
+   This file is bundled on every page, so every rule hangs off a projects-* class. The run of links, the person row
+   and the publications list come from research.css. */
+
+.projects-h2 { font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.875rem); line-height: var(--lh-h2); font-weight: 800; }
+.projects-kicker { margin: 0; font-size: 0.8125rem; font-weight: 700; line-height: 1.6; color: var(--signal-ink); }
 
 /* ---------- List ---------- */
-.projects-list { padding-block-start: 2.5rem; }
-.projects-list > .wrap { display: flex; flex-direction: column; gap: 1.5rem; }
-/* The status filter needs site.js; without it every project is listed and the pills are hidden. */
-html:not(.js) .projects-filter { display: none; }
-/* Empty states: the sentence takes the room, the link drops below it on narrow screens. */
+.projects-index { padding-block-start: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); }
+.projects-index > .wrap { display: flex; flex-direction: column; gap: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+.projects-group > .projects-h2 { margin-bottom: 0.5rem; }
+.projects-count { font-size: 1.125rem; font-weight: 500; color: var(--muted); }
+
+/* Active projects: one wide row each, no image. The text on one side; members, tools and links on the other. */
+.projects-row {
+  display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr);
+  padding-block: 1.5rem 2rem; border-top: 1px solid var(--line);
+}
+@media (min-width: 64rem) {
+  .projects-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2.5rem; padding-block: 2.25rem 2.75rem; }
+}
+.projects-row h3 { margin: 0.25rem 0 0.625rem; font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem); line-height: var(--lh-h2); font-weight: 800; text-wrap: pretty; }
+.projects-row h3 a { color: var(--ink); text-decoration: none; }
+.projects-row h3 a:hover { color: var(--primary); text-decoration: underline; }
+.projects-row-text { margin: 0; max-width: 47.5rem; font-size: 1rem; color: var(--ink-2); text-align: start; text-wrap: pretty !important; }
+.projects-row-side { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+@media (min-width: 64rem) { .projects-row-side { padding-top: 1.875rem; } }
+.projects-row-facts { display: flex; flex-wrap: wrap; gap: 0.5rem 2.25rem; margin: 0; font-size: 0.9375rem; line-height: var(--lh-small); }
+.projects-row-facts > div { min-width: 0; }
+.projects-row-facts dt { font-size: 0.8125rem; color: var(--muted); }
+.projects-row-facts dd { margin: 0; }
+.projects-row-facts .research-links--tools { font-size: 0.875rem; }
+html[dir="rtl"] .projects-row-facts .research-links--tools { justify-content: flex-end; }
+.projects-row-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; font-size: 0.9375rem; font-weight: 700; }
+.projects-row-links a { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 44px; text-decoration: none; }
+.projects-row-links a:hover { text-decoration: underline; }
+
+/* Completed projects: compact rows, the whole row is the link. */
+.projects-done { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.projects-done li {
+  position: relative; display: grid; gap: 0.25rem 1.5rem; grid-template-columns: minmax(0, 1fr);
+  padding-block: 1.125rem; border-top: 1px solid var(--line);
+}
+@media (min-width: 64rem) {
+  .projects-done li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 9rem; align-items: baseline; }
+}
+.projects-done .title { font-size: 1.125rem; line-height: var(--lh-h3); font-weight: 700; color: var(--ink); text-decoration: none; }
+.projects-done li:hover .title { color: var(--primary); text-decoration: underline; }
+.projects-done .summary { font-size: 0.9375rem; line-height: var(--lh-small); color: var(--muted); }
+.projects-done .areas { font-size: 0.875rem; font-weight: 700; line-height: var(--lh-small); color: var(--signal-ink); }
+
+/* Empty state: the sentence takes the room, the link drops below it on narrow screens. */
 .projects-empty { flex-wrap: wrap; }
 .projects-empty > span:not(.icon-tile) { flex: 1 1 14rem; min-width: 0; }
 .projects-empty .link-more { white-space: nowrap; }
 
+/* Code and data panel (only while the Resources page is published) */
 .projects-res { padding-block-start: 3rem; }
 .projects-panel {
   justify-content: flex-start; gap: 1rem 1.5rem;
@@ -22,41 +66,44 @@ html:not(.js) .projects-filter { display: none; }
 .projects-panel p { margin: 0; font-size: 0.9375rem; line-height: var(--lh-small); text-wrap: pretty; }
 
 /* ---------- Project page: header ---------- */
-.projects-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
-.projects-meta .chips { gap: 0 0.5rem; }
-/* Area links: a 28px pill inside a 44px-tall target. The pill is drawn behind the link text. */
-.projects-meta a.chip { position: relative; z-index: 0; background: none; }
-.projects-meta a.chip::after {
-  content: ""; position: absolute; inset: 0.5rem 0; z-index: -1;
-  border-radius: 999px; background: var(--primary-soft);
-}
-.projects-meta a.chip:hover { box-shadow: none; }
-.projects-meta a.chip:hover::after { box-shadow: inset 0 0 0 1px var(--primary); }
+.projects-head .projects-kicker { margin-top: 0.5rem; font-size: 0.875rem; }
+.projects-head .projects-kicker + h1 { margin-top: -0.375rem; }
+.projects-head h1 { max-width: 55rem; font-size: clamp(1.875rem, 1.35rem + 1.9vw, 2.875rem); }
+/* Pill buttons, as drawn. */
+.projects-head .btn { min-height: 46px; padding-inline: 1.25rem; border-radius: 999px; font-weight: 700; }
+.projects-head .btn--secondary { border-width: 1.5px; color: var(--ink); background: transparent; }
+.projects-head .btn--secondary:hover { color: var(--ink); background: var(--primary-soft); }
 
 /* ---------- Project page: body ---------- */
+.projects-page { padding-block: clamp(2.5rem, 1.8rem + 2.6vw, 4rem) clamp(4rem, 3rem + 4vw, 6rem); }
+.projects-page > .split { gap: 3.5rem; }
 .projects-main { display: flex; flex-direction: column; gap: 3rem; }
-.projects-overview .prose { max-width: 45rem; }
-/* Leave room for the sticky menu when jumping to #papers. */
-.projects-papers { scroll-margin-top: 5rem; }
-.projects-papers .list-card { padding: 0.5rem clamp(1rem, 3vw, 1.75rem); }
-/* A project with nothing but facts: keep the card at a readable width. */
-.projects-body .aside:only-child { max-width: 40rem; }
-
-.projects-facts h2 { margin-bottom: 0.5rem; font-size: 1.0625rem; line-height: var(--lh-h3); font-weight: 750; }
-.projects-facts .facts { gap: 0; }
-.projects-facts .facts > div { gap: 0.25rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line-faint); }
-.projects-facts .facts > div:last-child { padding-block-end: 0; border-bottom: 0; }
-.projects-facts .facts > .projects-fact-link { gap: 0; padding-block-end: 0.1875rem; }
-.projects-facts .facts > .projects-fact-link:last-child { padding-block-end: 0; }
-.projects-facts dt { line-height: calc(var(--lh-small) - 0.15); }
-.projects-facts dd { line-height: var(--lh-small); }
-.projects-facts dd .status { font-size: 0.9375rem; line-height: inherit; }
-.projects-repo {
-  display: inline-flex; align-items: center; gap: 0.375rem; min-height: 44px;
-  font-weight: 650; text-decoration: none;
+.projects-main .projects-h2 { margin-bottom: 0.75rem; font-size: clamp(1.5rem, 1.3rem + 0.5vw, 1.75rem); }
+.projects-prose { font-size: 1.0625rem; color: var(--ink-2); }
+.projects-prose > :last-child { margin-bottom: 0; }
+.projects-team {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; column-gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
 }
-.projects-repo:hover { text-decoration: underline; }
+.projects-team li { border-top: 1px solid var(--line); }
+.projects-team .name { font-size: 1.0625rem; }
+/* Leave room above the papers when the header button jumps to them. */
+.projects-papers { scroll-margin-top: 1.5rem; }
+/* A project with nothing but facts: keep the facts at a readable width. */
+.projects-aside:only-child { max-width: 40rem; }
 
-/* ---------- Project page: other projects ---------- */
-/* Two cards share the row (auto-fit), as drawn, instead of leaving an empty third track. */
-.projects-others .grid { grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 22.5rem), 100%), 1fr)); }
+/* Facts */
+.projects-aside h2 { margin-bottom: 0.375rem; font-size: 0.9375rem; line-height: var(--lh-small); font-weight: 700; color: var(--muted); }
+.projects-facts { margin: 0; border-bottom: 1px solid var(--line); }
+.projects-facts > div { padding-block: 0.75rem; border-top: 1px solid var(--line); }
+.projects-facts dt { font-size: 0.8125rem; line-height: var(--lh-small); color: var(--muted); }
+.projects-facts dd { margin: 0; font-size: 1rem; line-height: var(--lh-small); overflow-wrap: anywhere; }
+.projects-facts .research-links { font-size: 1rem; }
+.projects-status { font-weight: 700; color: var(--muted); }
+.projects-status.is-active { color: var(--signal-ink); }
+.projects-mono { font-family: var(--mono); font-size: 0.9375rem; }
+html[dir="rtl"] .projects-mono { text-align: right; }
+.projects-repo { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: none; }
+.projects-repo:hover { text-decoration: underline; }
+/* Link rows lose the extra padding their 44px targets already give them. */
+.projects-facts > div:has(.research-links, .projects-repo) { padding-block: 0.375rem; }

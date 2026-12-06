@@ -1,43 +1,79 @@
 {{ define "main" }}
 {{- $areas := .Pages.ByWeight -}}
-{{- $ids := slice -}}
-{{- range $areas }}{{ $ids = $ids | append .Params.pid }}{{ end -}}
-<header class="page-head">
+{{- $sep := i18n "projects_sep" -}}
+{{ partial "page-head.html" (dict "page" . "kicker" (i18n "nav_research")) }}
+
+{{- /* Each area as a numbered row: number, title, summary, topics and a link to its page, then its projects and
+  current members beside it. */}}
+<div class="research-index{{ if not $areas }} section--end{{ end }}">
   <div class="wrap">
-    <h1>{{ .Title }}</h1>
-    {{- with .Params.lead }}
-    <p class="lead">{{ . }}</p>
-    {{- end }}
-  </div>
-</header>
-<section class="section" aria-labelledby="research-areas">
-  <div class="wrap">
-    <h2 class="visually-hidden" id="research-areas">{{ i18n "researchAreas" }}</h2>
-    {{- with $areas }}
-    <ul class="research-areas">
-      {{- range . }}
-      <li>{{ partial "research-panel.html" . }}</li>
+    {{- range $i, $a := $areas }}
+    {{- $rel := partial "research-relations.html" $a }}
+    {{- $hid := printf "area-%s" $a.Params.pid }}
+    <section class="research-area" aria-labelledby="{{ $hid }}">
+      <p class="research-num" aria-hidden="true">{{ partial "digits.html" (printf "%02d" (add $i 1)) }}</p>
+      <div class="research-area-main">
+        <h2 id="{{ $hid }}"><a href="{{ $a.RelPermalink }}">{{ $a.Title }}</a></h2>
+        {{- with partial "loc.html" (dict "m" $a.Params "k" "summary") }}
+        <p class="research-area-text">{{ . }}</p>
+        {{- end }}
+        {{- with partial "loc.html" (dict "m" $a.Params "k" "topics") }}
+        <ul class="research-bullets">
+          {{- range . }}
+          <li>{{ . }}</li>
+          {{- end }}
+        </ul>
+        {{- end }}
+        <a class="research-go" href="{{ $a.RelPermalink }}">{{ i18n "research_areaPage" }}<span class="visually-hidden">: {{ $a.Title }}</span>{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
+      </div>
+      {{- if or $rel.projects $rel.current }}
+      <dl class="research-area-meta">
+        {{- with $rel.projects }}
+        {{- $items := slice }}
+        {{- range . }}{{ $items = $items | append (dict "text" .Title "href" .RelPermalink "note" (cond (eq .Params.status "active") "" (printf "(%s)" (i18n "status_done")))) }}{{ end }}
+        <div>
+          <dt>{{ i18n "projects" }}</dt>
+          <dd>{{ partial "research-links.html" (dict "items" $items "sep" "dot") }}</dd>
+        </div>
+        {{- end }}
+        {{- with $rel.current }}
+        {{- $items := slice }}
+        {{- range . }}{{ $items = $items | append (dict "text" .Title "href" .RelPermalink) }}{{ end }}
+        <div>
+          <dt>{{ i18n "members" }}</dt>
+          <dd>{{ partial "research-links.html" (dict "items" $items "sep" "comma") }}</dd>
+        </div>
+        {{- end }}
+      </dl>
       {{- end }}
-    </ul>
+    </section>
     {{- else }}
     <p class="empty">{{ i18n "research_noAreas" }}</p>
     {{- end }}
   </div>
-</section>
-{{- with site.GetPage "projects" }}
-{{- with where .Pages.ByWeight "Params.areas" "intersect" $ids }}
-<section class="section" aria-labelledby="research-projects">
+</div>
+
+{{- /* Tools and testbeds: every tool named by an area (once, in area order), linked where it has a url, and the
+  remote IoT laboratory, which the About page describes among the labs. */}}
+{{- $tools := slice -}}
+{{- $seen := slice -}}
+{{- range $areas }}{{ range .Params.tools }}{{ if and .name (not (in $seen .name)) }}{{ $seen = $seen | append .name }}{{ $tools = $tools | append (dict "text" .name "href" (.url | default "")) }}{{ end }}{{ end }}{{ end -}}
+{{- $labs := "" -}}
+{{- with partial "published.html" "about" }}{{ if .Params.labs }}{{ $labs = printf "%s#labs" .RelPermalink }}{{ end }}{{ end }}
+{{- if $areas }}
+<section class="research-tools" aria-labelledby="research-tools-title">
   <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "research_projectsTitle") "id" "research-projects" "href" (site.GetPage "projects").RelPermalink "link" (i18n "allProjects")) }}
-    <div class="grid" style="--min: 22.5rem">
-      {{- range . }}
-      {{ partial "project-card.html" . }}
+    <div class="text">
+      <h2 id="research-tools-title">{{ i18n "research_toolsTitle" }}</h2>
+      {{- if $tools }}
+      <p>{{ i18n "research_toolsText" }}</p>
       {{- end }}
+      <p>{{ i18n "research_remoteLab" }}{{ with $labs }} {{ i18n "research_labsNote" (dict "Link" (printf `<a href="%s">%s</a>` . (i18n "research_labsLink"))) | safeHTML }}{{ end }}</p>
     </div>
+    {{- with $tools }}
+    {{ partial "research-links.html" (dict "items" . "sep" "dot" "tools" true "class" "research-tools-line") }}
+    {{- end }}
   </div>
 </section>
 {{- end }}
-{{- end }}
-{{- /* This page points straight at the open thesis topics on the Join page. */}}
-{{ partial "cta-join.html" (dict "title" (i18n "research_ctaTitle") "text" (i18n "research_ctaText") "label" (i18n "research_ctaLabel") "anchor" "topics") }}
 {{ end }}

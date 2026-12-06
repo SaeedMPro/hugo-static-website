@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- /* Home, top to bottom: a navy hero (with an admissions strip), About (counts from data, and the labs listed on the
+{{- /* Home, top to bottom: a navy hero, About (counts from data, and the labs listed on the
   About page), research areas as numbered rows, people, recent publications, active projects and a Join band.
   Every block shows only when its data exists, and links only to published sections (partial "published.html"). */ -}}
 {{- $art := resources.Get "img/hero-network.svg" | minify | fingerprint }}
@@ -32,13 +32,6 @@
     </div>
     {{- end }}
   </div>
-  {{- if and $join (gt (len $areaData) 0) }}
-  <div class="home-strip">
-    <div class="wrap">
-      <p><strong>{{ i18n "home_admitLabel" }}</strong> · {{ i18n "home_admitText" (dict "N" (partial "digits.html" (len $areaData))) }}</p>
-    </div>
-  </div>
-  {{- end }}
 </header>
 
 {{- /* About: a short introduction with three counts, and the labs from the About page's front matter. */}}

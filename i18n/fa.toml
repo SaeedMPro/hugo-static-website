@@ -440,10 +440,6 @@ other = "شرح پروژه"
 other = "دانشکده فنی و مهندسی"
 [home_city]
 other = "همدان"
-[home_admitLabel]
-other = "پذیرش"
-[home_admitText]
-other = "دانشجوی کارشناسی ارشد و دکتری در هر {{ .N }} حوزه"
 [home_aboutTitle]
 other = "یک گروه پژوهشی در {{ .University }}"
 [home_aboutText]
@@ -527,3 +523,7 @@ other = "مهارت‌ها"
 other = "هم‌گروهی‌ها"
 [people_allOnScholar]
 other = "همهٔ انتشارات در Google Scholar"
+
+# footer credit
+[footer_credit]
+other = "طراحی و توسعه"

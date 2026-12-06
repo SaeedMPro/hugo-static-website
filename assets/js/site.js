@@ -151,25 +151,18 @@
     }
   });
 
-  // On phones the menu scrolls sideways. Bring the current item into view, and each item that gets keyboard focus;
-  // focus from a mouse or a tap is left alone, so the strip never moves under the pointer. Only the strip scrolls,
-  // never the page.
-  var menu = document.querySelector('.site-nav ul');
-  function reveal(a) {
-    var r = a.getBoundingClientRect();
-    var m = menu.getBoundingClientRect();
-    var dx = r.left < m.left ? r.left - m.left : (r.right > m.right ? r.right - m.right : 0);
-    if (dx) menu.scrollBy(dx, 0);
+  // On phones the main menu folds behind a button (CSS shows the button only on narrow screens). Escape closes it
+  // and returns focus to the button.
+  var toggle = document.querySelector('[data-menu-toggle]');
+  var masthead = toggle && toggle.closest('[data-masthead]');
+  function setMenu(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    masthead.classList.toggle('is-open', open);
   }
-  function keyboardFocus(el) {
-    try { return el.matches(':focus-visible'); } catch (err) { return true; }
-  }
-  if (menu) {
-    var here = menu.querySelector('[aria-current]');
-    if (here) reveal(here);
-    menu.addEventListener('focusin', function (e) {
-      var a = e.target.closest('a');
-      if (a && keyboardFocus(a)) reveal(a);
+  if (toggle && masthead) {
+    toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && masthead.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
     });
   }
 

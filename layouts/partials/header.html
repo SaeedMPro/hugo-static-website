@@ -4,30 +4,35 @@
   {{- with .Section }}{{ $section = . }}{{ else }}{{ with .File }}{{ $section = .ContentBaseName }}{{ end }}{{ end -}}
 {{- end -}}
 {{- $alt := partial "lang-target.html" . -}}
-<header class="masthead">
+{{- /* One navy bar on every page. On phones (with JavaScript) the menu folds behind a button; without JavaScript it
+  stays open as a row under the bar. */ -}}
+<header class="masthead" data-masthead>
   {{- /* The demo notice sits inside the banner landmark, so landmark navigation reaches it. */}}
   {{- if site.Params.demo }}
   <div class="demo-banner">{{ i18n "demoBanner" }}</div>
   {{- end }}
-  <div class="wrap">
+  <div class="wrap masthead-bar">
     <a class="brand" href="{{ site.Home.RelPermalink }}">
       {{ partial "logo.html" . }}
       <span class="brand-text"><span class="brand-word">MCTN</span><span class="brand-desc">{{ site.Params.group }} · {{ site.Params.university }}</span></span>
     </a>
+    <nav class="site-nav" id="site-nav" aria-label="{{ i18n "mainMenu" }}">
+      <ul>
+        {{- range site.Params.nav }}{{ $key := . }}{{ with partial "published.html" $key }}
+        <li><a href="{{ .RelPermalink }}"{{ if eq $here .RelPermalink }} aria-current="page"{{ else if eq $section $key }} aria-current="true"{{ end }}>{{ i18n (printf "nav_%s" $key) | default .LinkTitle }}</a></li>
+        {{- end }}{{ end }}
+        <li class="nav-lang"><a href="{{ $alt.href }}" hreflang="{{ $alt.lang }}" lang="{{ $alt.lang }}">{{ i18n "switchLang" }}</a></li>
+      </ul>
+    </nav>
     <div class="tools">
       {{- with site.GetPage "search" }}
-      <a class="search-pill" href="{{ .RelPermalink }}">{{ partial "icon.html" (dict "name" "search" "size" 18) }}<span>{{ i18n "searchSite" }}</span></a>
+      <a class="tool-btn" href="{{ .RelPermalink }}" aria-label="{{ i18n "searchSite" }}"{{ if eq $here .RelPermalink }} aria-current="page"{{ end }}>{{ partial "icon.html" (dict "name" "search" "size" 18) }}</a>
       {{- end }}
-      <a class="lang-pill" href="{{ $alt.href }}" hreflang="{{ $alt.lang }}" lang="{{ $alt.lang }}">{{ partial "icon.html" (dict "name" "globe" "size" 18) }}<span>{{ i18n "switchLang" }}</span></a>
+      <a class="lang-pill" href="{{ $alt.href }}" hreflang="{{ $alt.lang }}" lang="{{ $alt.lang }}">{{ i18n "switchLang" }}</a>
+      <button class="tool-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path class="menu-open" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-close" d="M6 6l12 12M18 6L6 18"/></svg>
+        <span class="visually-hidden">{{ i18n "mainMenu" }}</span>
+      </button>
     </div>
   </div>
 </header>
-<nav class="site-nav" aria-label="{{ i18n "mainMenu" }}">
-  <div class="wrap">
-    <ul>
-      {{- range site.Params.nav }}{{ $key := . }}{{ with partial "published.html" $key }}
-      <li><a href="{{ .RelPermalink }}"{{ if eq $here .RelPermalink }} aria-current="page"{{ else if eq $section $key }} aria-current="true"{{ end }}>{{ i18n (printf "nav_%s" $key) | default .LinkTitle }}</a></li>
-      {{- end }}{{ end }}
-    </ul>
-  </div>
-</nav>

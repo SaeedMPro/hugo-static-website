@@ -301,11 +301,15 @@ The Markdown under the front matter is the article. `summary` is the card text. 
 
 Delete both language files together.
 
+### Motion
+
+Every page animates lightly: page heads rise in on load, blocks fade up as they scroll into view, moving between pages cross-fades, and rows, portraits and arrows respond on hover. The styles are in `assets/css/sections/motion.css` and the script at the end of `assets/js/site.js`. To animate a new block, add its class to the `REVEAL` list in `site.js`, or to `STAGGER` for a list whose items should come in one by one (or put `data-reveal` / `data-reveal="stagger"` on it in the template). All motion stops for visitors who turn on reduced motion in their system settings, and nothing is hidden when JavaScript is off.
+
 ### Home, About, Join, and Contact
 
 These pages already exist. Change both `content/fa/` and `content/en/`, and keep `translationKey` and `layout`.
 
-- Home, `_index.md`: `description` (footer and default meta description), `hero_title` (the page heading), `hero_lead`. The About summary and labs (from the About page), research areas, current people, the six newest papers, and active projects are filled from data. The page is animated: data pulses run along the hero drawing (`layouts/partials/home-pulses.html`), and blocks marked `data-reveal` fade in as they scroll into view (`data-reveal="stagger"` reveals a list item by item). The styles are at the end of `assets/css/sections/home.css` and the script at the end of `assets/js/site.js`. All motion stops for visitors who turn on reduced motion in their system settings.
+- Home, `_index.md`: `description` (footer and default meta description), `hero_title` (the page heading), `hero_lead`. The About summary and labs (from the About page), research areas, current people, the six newest papers, and active projects are filled from data. The hero is animated: data pulses run along its drawing (`layouts/partials/home-pulses.html`, styles at the end of `assets/css/sections/home.css`).
 - About, `layout: about`: `lead`, the introduction as the Markdown body, `facts` and `labs`.
   - `facts` rows have a `label` and a `value`, or `from` to fill the value from the site: `department` or `faculty` (the params of that name in `hugo.toml`), `faculty_count` or `areas_count`. With `from`, `value` is added after the filled-in value. A row with no value is left out.
   - `labs` entries have `title`, `text`, `short` (the one-line version for the home page), `remote: true` for a lab used from a distance, `url` (empty for no link) and `tools` (software names, shown as tags). Labs are text only: no photos.

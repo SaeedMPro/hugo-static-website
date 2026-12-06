@@ -177,7 +177,7 @@
   }
 })();
 
-// Home page motion (layouts/index.html, styles at the end of assets/css/sections/home.css). Nothing runs for
+// Motion (styles in assets/css/sections/motion.css, and home.css for the home page). Nothing runs for
 // prefers-reduced-motion or without IntersectionObserver: the page then stays static and fully visible.
 (function () {
   'use strict';
@@ -204,23 +204,41 @@
     });
   }
 
-  // Reveal on scroll. Blocks already on screen at load are shown at once, before .reveal is set, so nothing flickers.
-  var blocks = document.querySelectorAll('[data-reveal], .home-sec .section-head, .home-team__label, .home-alumni');
-  if (blocks.length) {
+  // Reveal on scroll: blocks marked data-reveal in the templates, plus these, on every page. STAGGER lists reveal
+  // their children one after another. Blocks already on screen at load are shown at once, before .reveal is set,
+  // so nothing flickers.
+  var REVEAL = [
+    '.section-head', '.home-team__label', '.home-alumni',
+    '.people-group-title', '.people-h2', '.people-bio', '.people-thesis', '.people-cvbox', '.people-side',
+    '.research-h2', '.research-prose', '.research-aside', '.projects-prose', '.projects-aside',
+    '.pubs-year__label', '.pg-h2', '.pg-sub', '.pg-intro-text', '.pg-dl', '.pg-map', '.pg-contact-h2', '.pg-contact-note'
+  ];
+  var STAGGER = [
+    '.people-facs', '.people-tiles', '.people-alumni', '.people-cv', '.people-skills', '.people-books', '.people-courses',
+    '.people-pubs', '.research-index > .wrap', '.research-project-rows', '.research-pubs', '.research-members',
+    '.projects-group', '.pubs-year__items', '.pg-labs', '.pg-topics', '.pg-faq', '.pg-steps', '.pg-areas', '.pg-people-list'
+  ];
+  document.querySelectorAll(STAGGER.join(',')).forEach(function (el) { if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', 'stagger'); });
+  var targets = [];
+  document.querySelectorAll('[data-reveal], ' + REVEAL.join(',')).forEach(function (el) {
+    if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '');
+    if (el.getAttribute('data-reveal') === 'stagger') Array.prototype.push.apply(targets, el.children);
+    else targets.push(el);
+  });
+  if (targets.length) {
     var vh = window.innerHeight;
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('is-in');
-        countUp(e.target);
-        io.unobserve(e.target);
-      });
+      var k = 0;
+      entries.filter(function (e) { return e.isIntersecting; })
+        .sort(function (a, b) { return a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; })
+        .forEach(function (e) {
+          e.target.style.setProperty('--i', Math.min(k++, 6));
+          e.target.classList.add('is-in');
+          countUp(e.target);
+          io.unobserve(e.target);
+        });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
-    blocks.forEach(function (el) {
-      if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '');
-      if (el.getAttribute('data-reveal') === 'stagger') {
-        Array.prototype.forEach.call(el.children, function (c, i) { c.style.setProperty('--i', Math.min(i, 8)); });
-      }
+    targets.forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (r.top < vh && r.bottom > 0) { el.classList.add('is-in'); countUp(el); } else { io.observe(el); }
     });

@@ -1,0 +1,86 @@
+/* Site-wide motion. The home page's own effects (hero pulses, facts) are in home.css.
+   Nothing here runs for prefers-reduced-motion, and nothing is hidden without JavaScript: site.js marks the reveal
+   targets (its REVEAL and STAGGER lists) and adds .reveal to <html> only when motion is allowed.
+   - Page heads rise in on load, line by line.
+   - Blocks fade up as they scroll into view. In [data-reveal="stagger"] lists each item reveals on its own, and items
+     that arrive together come in one after another (--i from site.js).
+   - Moving between pages cross-fades (view transitions, where the browser supports them), with the header held still.
+   - Rows get a rule that runs along their top on hover, portraits zoom a little, link arrows nudge forward.
+   - Page details: the map pin drops in (About, Contact), the 404 drawing moves, FAQ answers open smoothly, and papers
+     shown by the filter or search results fade in. */
+
+@view-transition { navigation: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .masthead { view-transition-name: masthead; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+
+  /* Page heads */
+  .page-head .wrap > *, .srch-head .wrap > *, .people-id > *, .nf > * { animation: m-rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .page-head .wrap > :nth-child(2), .srch-head .wrap > :nth-child(2), .people-id > :nth-child(2), .nf > :nth-child(2) { animation-delay: 0.06s; }
+  .page-head .wrap > :nth-child(3), .srch-head .wrap > :nth-child(3), .nf > :nth-child(3) { animation-delay: 0.12s; }
+  .page-head .wrap > :nth-child(4), .srch-head .wrap > :nth-child(4), .nf > :nth-child(4) { animation-delay: 0.2s; }
+  .page-head .wrap > :nth-child(n+5), .srch-head .wrap > :nth-child(n+5), .nf > :nth-child(n+5) { animation-delay: 0.28s; }
+
+  /* Scroll reveal */
+  .reveal [data-reveal]:not([data-reveal="stagger"]), .reveal [data-reveal="stagger"] > * {
+    transition: opacity 0.7s ease, translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .reveal [data-reveal]:not([data-reveal="stagger"]):not(.is-in), .reveal [data-reveal="stagger"] > :not(.is-in) { opacity: 0; translate: 0 1.5rem; }
+
+  /* Hover: a rule along the top of rows that already sit on a hairline */
+  .projects-row, .research-area, .pubs-year__items > .pub, .pg-topic, .pg-lab, .srch-pub { position: relative; }
+  .projects-row::before, .research-area::before, .pubs-year__items > .pub::before, .pg-topic::before, .pg-lab::before, .srch-pub::before {
+    content: ""; position: absolute; inset-inline: 0; top: -1px; height: 2px; background: var(--primary); pointer-events: none;
+    transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [dir="rtl"] :is(.projects-row, .research-area, .pubs-year__items > .pub, .pg-topic, .pg-lab, .srch-pub)::before { transform-origin: right; }
+  :is(.projects-row, .research-area, .pubs-year__items > .pub, .pg-topic, .pg-lab, .srch-pub):is(:hover, :focus-within)::before { transform: scaleX(1); }
+
+  /* Hover: portraits and arrows */
+  :is(.people-tile-img, .people-fac-img, .srch-person__img) > * { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  :is(.people-tile, .people-fac, .srch-person):hover :is(.people-tile-img, .people-fac-img, .srch-person__img) > * { transform: scale(1.05); }
+  a .icon--dir { transition: translate 0.25s ease; }
+  a:hover .icon--dir { translate: 4px 0; }
+  [dir="rtl"] a:hover .icon--dir { translate: -4px 0; }
+  .site-nav a, .people-tabs a { transition: box-shadow 0.25s ease, color 0.2s ease; }
+
+  /* Map pin (About, Contact): drops in when the map is revealed */
+  .pg-map.is-in .pin, .pg-map.is-in .pin-dot { transform-box: fill-box; transform-origin: 50% 100%; animation: m-pin 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s backwards; }
+  .pg-map.is-in .shadow { transform-box: fill-box; transform-origin: center; animation: m-shadow 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s backwards; }
+
+  /* 404: signal dashes run towards the broken link, and the lost packet bobs under it */
+  .nf-art .cut { animation: m-dash 1.1s linear infinite; }
+  .nf-art .fall { animation: m-fall 0.9s linear infinite; }
+  .nf-art .packet { transform-box: fill-box; transform-origin: center; animation: m-bob 2.4s ease-in-out infinite; }
+  .nf-art .halo { transform-box: fill-box; transform-origin: center; animation: m-halo 2.4s ease-out infinite; }
+
+  /* Papers shown again by the filter, and search results as they appear */
+  .pubs-list [data-filter-item]:not([hidden]) { animation: m-in 0.35s ease-out backwards; }
+  .srch-items > * { animation: m-in 0.4s ease-out backwards; }
+  .srch-items > :nth-child(2) { animation-delay: 0.04s; }
+  .srch-items > :nth-child(3) { animation-delay: 0.08s; }
+  .srch-items > :nth-child(n+4) { animation-delay: 0.12s; }
+
+  /* FAQ answers open and close smoothly where the browser can animate to auto height */
+  @supports (interpolate-size: allow-keywords) {
+    .pg-faq { interpolate-size: allow-keywords; }
+    .pg-faq details::details-content { block-size: 0; overflow-y: clip; transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete; }
+    .pg-faq details[open]::details-content { block-size: auto; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@keyframes m-rise { from { opacity: 0; translate: 0 0.875rem; } }
+@keyframes m-in { from { opacity: 0; translate: 0 0.5rem; } }
+@keyframes m-pin { from { opacity: 0; transform: translateY(-90px); } }
+@keyframes m-shadow { from { opacity: 0; transform: scale(0.2); } }
+@keyframes m-dash { to { stroke-dashoffset: -12; } }
+@keyframes m-fall { to { stroke-dashoffset: -8; } }
+@keyframes m-bob { 50% { transform: translateY(-6px); } }
+@keyframes m-halo { 0% { opacity: 0.9; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.8); } }
+@media print {
+  .reveal [data-reveal], .reveal [data-reveal] > * { opacity: 1 !important; translate: none !important; }
+}

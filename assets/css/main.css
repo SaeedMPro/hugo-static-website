@@ -196,8 +196,8 @@ p:lang(en), .lead:lang(en), .prose li:lang(en) { hyphens: auto; }
 .masthead .brand, .masthead .brand:hover { color: #ffffff; }
 .masthead .brand-desc { color: var(--on-night-muted); }
 .masthead .logo { --logo-line: var(--on-night-link); --logo-fill: var(--night); --logo-hub: var(--night-signal); }
-.site-nav { margin-inline-start: auto; }
-.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.site-nav { flex: none; margin-inline-start: auto; }
+.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 0 1.5rem; }
 .site-nav li { display: flex; }
 .site-nav a {
   display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; color: var(--on-night-2);
@@ -228,11 +228,11 @@ p:lang(en), .lead:lang(en), .prose li:lang(en) { hyphens: auto; }
   .site-nav li { flex: none; }
   .site-nav a:focus-visible { outline-offset: -3px; }
   .js .menu-btn { display: inline-flex; }
-  .js .site-nav { display: none; margin-inline: calc(-1 * var(--gutter)); padding: 0.25rem var(--gutter) 1.25rem; border-top: 1px solid var(--night-line); }
+  .js .site-nav { display: none; flex-basis: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); padding: 0.25rem var(--gutter) 1.25rem; border-top: 1px solid var(--night-line); }
   .js .is-open .site-nav { display: block; }
   .js .site-nav ul { flex-direction: column; overflow: visible; gap: 0; }
   .js .site-nav a {
-    min-height: 52px; padding-inline-start: 0.75rem; font-size: 1.0625rem; box-shadow: none;
+    flex: 1 1 auto; min-height: 52px; padding-inline-start: 0.75rem; font-size: 1.0625rem; box-shadow: none;
     border-bottom: 1px solid var(--night-line); border-inline-start: 3px solid transparent;
   }
   .js .site-nav a[aria-current] { border-inline-start-color: var(--night-signal); }

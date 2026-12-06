@@ -1,0 +1,23 @@
+{{- /* context: person page. A student on the people list: square portrait, linked name, entry year (and supervisor), one
+  line (the thesis, or else the interests) and the CV and email links when set. */ -}}
+{{- $p := . -}}
+{{- $line := partial "loc.html" (dict "m" $p.Params "k" "thesis") -}}
+{{- if not $line }}{{ with partial "loc.html" (dict "m" $p.Params "k" "interests") }}{{ $line = delimit . " · " }}{{ end }}{{ end -}}
+{{- $cv := "" }}{{ with partial "people-cvs.html" $p }}{{ $cv = index . 0 }}{{ end -}}
+<article class="people-tile">
+  {{ partial "portrait.html" (dict "page" $p "class" "people-tile-img") }}
+  <h3><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
+  {{- with partial "people-meta.html" $p }}
+  <p class="people-meta">{{ . }}</p>
+  {{- end }}
+  {{- with $line }}
+  <p class="people-line">{{ . }}</p>
+  {{- end }}
+  {{- if or $cv $p.Params.email }}
+  <p class="people-links">
+    {{- with $cv }}<a href="{{ .href }}" type="application/pdf"{{ with .hreflang }} hreflang="{{ . }}"{{ end }} aria-label="{{ i18n "people_cvOf" (dict "Name" $p.Title) }}">{{ i18n "people_cv" }}</a>{{ end }}
+    {{- with $p.Params.email }}<a href="mailto:{{ . }}" aria-label="{{ i18n "emailTo" (dict "Name" $p.Title) }}">{{ i18n "email" }}</a>{{ end }}
+  </p>
+  {{- end }}
+</article>
+{{- /**/ -}}

@@ -1,0 +1,17 @@
+{{- /* context: dict "page" person page "cvs" (from people-cvs.html). The aside CV card: one row per PDF, and the
+  "last updated" line when cv_updated_fa / cv_updated_en is set. Nothing when the person has no CV. */ -}}
+{{- $p := .page -}}
+{{- with .cvs }}
+<section class="people-cvbox" id="cv" aria-labelledby="cv-title">
+  <h2 id="cv-title">{{ i18n "people_cv" }}</h2>
+  {{- with partial "loc.html" (dict "m" $p.Params "k" "cv_updated") }}
+  <p>{{ i18n "people_updated" (dict "Date" (partial "digits.html" .)) }}</p>
+  {{- end }}
+  <ul>
+    {{- range . }}
+    <li><a href="{{ .href }}" type="application/pdf"{{ with .hreflang }} hreflang="{{ . }}"{{ end }}><span{{ if .en }} lang="en" dir="ltr"{{ end }}>{{ .short }}</span><span class="fmt" lang="en" dir="ltr">PDF</span></a></li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
+{{- /**/ -}}

@@ -12,9 +12,45 @@ interests_fa: ["پایش شبکه", "P4"]
 interests_en: ["Network telemetry", "P4"]
 email: "n.sadri@example.com"
 github: "https://github.com/"
-photo: ""                
-cv: ""                   
+photo: ""
+cv: ""
+cv_fa: "cv/sadri-fa.pdf"
+cv_en: "cv/sadri-en.pdf"
 bio_fa: |
   دانشجوی دکتری. پیش از این کارشناسی ارشد را در همین گروه گذرانده است.
 bio_en: |
   PhD student. Completed her MSc in the same group.
+
+# Demo CV entries: fictional, like the person.
+education:
+  - when_fa: "۱۴۰۱ تاکنون"
+    when_en: "2022–present"
+    what_fa: "دکتری · مهندسی کامپیوتر"
+    what_en: "PhD, Computer Engineering"
+    where_fa: "دانشگاه بوعلی سینا"
+    where_en: "Bu-Ali Sina University"
+  - when_fa: "۱۳۹۹ تا ۱۴۰۱"
+    when_en: "2020–2022"
+    what_fa: "کارشناسی ارشد · مهندسی کامپیوتر"
+    what_en: "MSc, Computer Engineering"
+    where_fa: "دانشگاه بوعلی سینا (همین گروه)"
+    where_en: "Bu-Ali Sina University (this group)"
+  - when_fa: "۱۳۹۵ تا ۱۳۹۹"
+    when_en: "2016–2020"
+    what_fa: "کارشناسی · مهندسی کامپیوتر"
+    what_en: "BSc, Computer Engineering"
+    where_fa: "دانشگاه نمونه (نمایشی)"
+    where_en: "Example University (demo)"
+skills:
+  - label_fa: "پژوهشی"
+    label_en: "Research"
+    items_fa: ["پایش شبکه", "P4", "شبکه‌های نرم‌افزارمحور"]
+    items_en: ["Network telemetry", "P4", "Software-defined networking"]
+  - label_fa: "برنامه‌نویسی و ابزارها"
+    label_en: "Programming and tools"
+    items_fa: ["Python", "C", "Mininet", "BMv2"]
+    items_en: ["Python", "C", "Mininet", "BMv2"]
+  - label_fa: "زبان"
+    label_en: "Languages"
+    items_fa: ["فارسی (زبان مادری)", "انگلیسی"]
+    items_en: ["Persian (native)", "English"]

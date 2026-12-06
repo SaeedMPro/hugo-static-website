@@ -1,0 +1,20 @@
+{{- /* context: person page. The aside contact block: email, phone and office, each only when set. */ -}}
+{{- $p := . -}}
+{{- $office := partial "loc.html" (dict "m" $p.Params "k" "office") -}}
+{{- if or $p.Params.email $p.Params.phone $office }}
+<section class="people-side" aria-labelledby="contact-title">
+  <h2 id="contact-title">{{ i18n "contact" }}</h2>
+  <ul class="people-contact">
+    {{- with $p.Params.email }}
+    <li><a href="mailto:{{ . }}" dir="ltr">{{ . }}</a></li>
+    {{- end }}
+    {{- with $p.Params.phone }}
+    <li><a href="tel:{{ replaceRE `[^0-9+]` "" . }}" dir="ltr">{{ partial "digits.html" . }}</a></li>
+    {{- end }}
+    {{- with $office }}
+    <li class="office"><span class="visually-hidden">{{ i18n "people_office" }}: </span>{{ partial "digits.html" . }}</li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
+{{- /**/ -}}

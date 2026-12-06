@@ -1,0 +1,17 @@
+{{- /* context: a list of CV entries from a person's data (education, positions or awards). Returns the entries that have
+  text in the current language, as a slice of dict "when" "what" "where".
+  education and positions entries: when_fa/when_en, what_fa/what_en, where_fa/where_en.
+  awards entries: when (one value for both languages), text_fa/text_en. Only "what" (or "text") is required. */ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $res := slice -}}
+{{- range $e := . -}}
+  {{- if reflect.IsMap $e -}}
+    {{- $what := index $e (printf "what_%s" $lang) | default (index $e (printf "text_%s" $lang)) | default "" -}}
+    {{- if $what -}}
+      {{- $when := index $e (printf "when_%s" $lang) | default (index $e "when") | default "" -}}
+      {{- with $when }}{{ $when = partial "people-year.html" . }}{{ end -}}
+      {{- $res = $res | append (dict "when" $when "what" $what "where" (index $e (printf "where_%s" $lang) | default "")) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $res -}}

@@ -1,8 +1,11 @@
-/* People list and profile pages. Every selector is scoped to people-* classes:
+/* People list and profile pages (faculty CV page, student profile). Every selector is scoped to people-* classes:
    this file is bundled on every page of the site. */
 
-/* People list: "on this page" anchor pills with counts */
-.people-jump { margin-top: 0.375rem; }
+/* People list */
+.people-list { padding-block: 2rem 6rem; }
+@media (max-width: 40rem) { .people-list { padding-block: 1.25rem 4rem; } }
+
+/* "On this page" pills with counts */
 .people-jump ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .people-jump li { display: flex; }
 .people-jump a {
@@ -13,83 +16,167 @@
 .people-jump a:hover { border-color: var(--primary); color: var(--ink); }
 .people-jump .count {
   display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 0.5rem;
-  border-radius: 999px; background: var(--primary-soft); color: var(--primary-strong);
-  font-size: 0.8125rem; font-weight: 700; line-height: 1;
+  border-radius: 999px; background: var(--primary-soft); color: var(--primary-strong); font-size: 0.8125rem; font-weight: 700; line-height: 1;
 }
+.people-intro { margin-top: 2rem; }
 
-/* Member grids: auto-fill keeps a lone card at column width */
-.people-grid { --min: 21.25rem; }
-.people-grid--feature { --min: 27.5rem; }
+.people-group { scroll-margin-top: 1rem; }
+.people-group-title { margin: 4rem 0 1.5rem; font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem); line-height: var(--lh-h2); font-weight: 800; }
+@media (max-width: 40rem) { .people-group-title { margin: 2.75rem 0 1.25rem; } }
 
-/* Alumni table */
-.people-alumni thead th { letter-spacing: var(--label-tracking); text-transform: var(--label-case); }
-.people-alumni tbody th {
-  padding-block: 0.375rem; border-bottom-color: var(--line-faint); vertical-align: top;
-  font-size: inherit; font-weight: inherit; color: inherit; white-space: nowrap;
+/* Faculty: large rows, portrait beside the text */
+.people-facs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(32rem, 100%), 1fr)); gap: 2.5rem 2rem; }
+.people-fac { display: flex; align-items: flex-start; gap: clamp(1.125rem, 2.5vw, 1.75rem); }
+.people-fac-img { width: clamp(6.75rem, 5rem + 6vw, 10.5rem); aspect-ratio: 4 / 5; }
+.people-fac .body { flex: 1 1 auto; min-width: 0; }
+.people-fac h3 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); line-height: var(--lh-h3); font-weight: 800; }
+.people-fac h3 a, .people-tile h3 a { color: var(--ink); text-decoration: none; }
+.people-fac h3 a:hover, .people-tile h3 a:hover { color: var(--primary); text-decoration: underline; }
+.people-title { margin: 0.125rem 0 0; font-size: 0.9375rem; font-weight: 700; color: var(--primary); text-align: start; }
+.people-line { margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: var(--lh-small); color: var(--muted); text-align: start; text-wrap: pretty !important; }
+.people-links { display: flex; flex-wrap: wrap; gap: 0 1.125rem; margin: 0.5rem 0 0; font-size: 0.875rem; font-weight: 700; text-align: start; }
+.people-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Students: portrait grid */
+.people-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
+@media (max-width: 64rem) { .people-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .people-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; } }
+.people-tile { min-width: 0; }
+.people-tile-img { width: 100%; aspect-ratio: 1; }
+.people-tile h3 { margin-top: 0.75rem; font-size: 1.0625rem; line-height: var(--lh-h3); font-weight: 700; }
+.people-meta { margin: 0 0 0.25rem; font-size: 0.8125rem; font-weight: 500; color: var(--primary); text-align: start; }
+.people-tile .people-line { margin-top: 0; font-size: 0.875rem; }
+.people-tile .people-links { margin-top: 0.25rem; }
+
+/* Alumni rows */
+.people-alumni { list-style: none; padding: 0; border-bottom: 1px solid var(--line); }
+.people-alumni li {
+  display: grid; grid-template-columns: 13.75rem 12.5rem minmax(0, 1fr); gap: 0.25rem 1.5rem;
+  padding: 1rem 0; border-top: 1px solid var(--line); font-size: 1rem;
 }
-[lang|="en"] .people-alumni tbody th { padding-block: 0.25rem; }
-.people-alumni tbody tr:last-child th { border-bottom: 0; }
-.people-alumni .nowrap { white-space: nowrap; }
-.people-alumni .thesis { min-width: 18rem; text-wrap: pretty; }
-.people-alumni .now { min-width: 10rem; color: var(--ink-2); }
-.people-who {
-  display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px;
-  font-weight: 650; text-decoration: none; white-space: nowrap;
+@media (max-width: 52rem) { .people-alumni li { grid-template-columns: minmax(0, 1fr); } }
+.people-alumni .n { font-weight: 700; color: var(--ink); text-decoration: none; }
+.people-alumni .n:hover { color: var(--primary); text-decoration: underline; }
+.people-alumni .d { color: var(--muted); }
+
+/* Profile header band (faculty and students) */
+.people-band { background: var(--surface); border-bottom: 1px solid var(--line); }
+.people-band > .wrap { padding-block: 1.75rem 2.5rem; }
+@media (max-width: 40rem) { .people-band > .wrap { padding-block: 0.75rem 1.75rem; } }
+.people-id { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2.25rem; margin-top: 1.25rem; }
+.people-port--fac { width: clamp(8.25rem, 5rem + 9vw, 13.75rem); aspect-ratio: 4 / 5; }
+.people-port--stu { width: clamp(8.25rem, 6rem + 6vw, 11.75rem); aspect-ratio: 1; }
+.people-idbody { flex: 1 1 22.5rem; min-width: 0; }
+.people-kicker { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--signal-ink); text-align: start; }
+.people-idbody h1 { margin-top: 0.125rem; font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.875rem); line-height: var(--lh-h1); font-weight: 800; }
+.people-idbody .people-title { margin-top: 0.375rem; font-size: 1.0625rem; font-weight: 400; color: var(--ink-2); }
+.people-affil { margin: 0.125rem 0 0; font-size: 0.9375rem; color: var(--muted); text-align: start; }
+.people-advisor { margin: 0.5rem 0 0; font-size: 1.0625rem; color: var(--ink-2); text-align: start; }
+.people-advisor a { font-weight: 700; }
+.people-interests { margin: 0.375rem 0 0; font-size: 1rem; color: var(--ink); text-align: start; }
+.people-interests--muted { color: var(--muted); }
+
+/* Header buttons: CVs filled, the rest outlined */
+.people-btns { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.25rem; }
+.people-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0 1.25rem; border-radius: 999px;
+  border: 1.5px solid var(--primary); color: var(--ink); font-size: 0.9375rem; font-weight: 700; text-decoration: none;
 }
-.people-who:hover span:last-child { text-decoration: underline; }
+.people-btn:hover { background: var(--primary-soft); color: var(--ink); }
+.people-btn--fill { background: var(--primary); color: var(--on-primary); }
+.people-btn--fill:hover { background: var(--primary-strong); border-color: var(--primary-strong); color: var(--on-primary); }
 
-/* Profile header */
-.people-id { align-self: stretch; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; }
-.people-body { flex: 1 1 26.25rem; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
-.people-names { display: flex; flex-direction: column; gap: 0.25rem; }
-[lang|="en"] .people-names { gap: 0.375rem; }
-.people-affil { margin: 0; font-size: 0.9375rem; line-height: var(--lh-small); color: var(--muted); text-wrap: pretty; }
-.people-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.people-interests { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
-.people-interests .label { font-size: 0.8125rem; line-height: var(--lh-label, 1.6); font-weight: 650; color: var(--muted); }
-.people-interests .tags { gap: 0.5rem; }
-.people-interests .tag { min-height: 28px; padding: 0.125rem 0.75rem; }
-
-/* Profile body */
-.people-main { display: flex; flex-direction: column; gap: 3.5rem; }
-.people-main .prose > :last-child { margin-bottom: 0; }
-.people-pubs { padding: 0.5rem clamp(1rem, 2.5vw, 1.75rem); }
-
-/* Profile aside cards */
-.people-box { display: flex; flex-direction: column; gap: 0.75rem; }
-.card.people-box h2 { margin: 0; font-size: 1.0625rem; line-height: var(--lh-h3); font-weight: 750; }
-.people-box p { margin: 0; font-size: 0.9375rem; line-height: var(--lh-small); text-wrap: pretty; }
-.people-box .chips { gap: 0 0.5rem; }
-.people-box a.chip { position: relative; min-height: 28px; margin-block: 8px; }
-.people-box a.chip::after { content: ""; position: absolute; inset: -8px 0; }
-
-.people-facts { display: flex; flex-direction: column; gap: 0.75rem; }
-.people-facts > div { display: flex; flex-direction: column; gap: 0.125rem; }
-.people-facts dt {
-  display: flex; align-items: center; gap: 0.5rem;
-  font-size: 0.8125rem; line-height: var(--lh-label, 1.6); font-weight: 650; color: var(--muted);
+/* In-page section nav (faculty CV page) */
+.people-tabs { border-top: 1px solid var(--line); }
+.people-tabs ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0 1.625rem; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.people-tabs ul::-webkit-scrollbar { display: none; }
+.people-tabs li { display: flex; flex: none; }
+.people-tabs a {
+  display: flex; align-items: center; min-height: 48px; font-size: 0.9375rem; font-weight: 700; color: var(--muted);
+  text-decoration: none; box-shadow: inset 0 -2px 0 transparent;
 }
-.people-facts dd { margin: 0; padding-inline-start: 23px; font-size: 0.9375rem; line-height: var(--lh-small); overflow-wrap: anywhere; }
-.people-facts dd a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
-.people-facts dd a:hover { text-decoration: underline; }
+.people-tabs a:hover { color: var(--ink); }
+.people-tabs a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--signal); }
+.people-tabs a:focus-visible { outline-offset: -3px; }
 
-.people-sub { display: flex; flex-direction: column; gap: 0.125rem; }
-.people-sub + .people-sub { padding-top: 0.75rem; border-top: 1px solid var(--line-faint); }
-.people-sub h3 { font-size: 0.8125rem; line-height: var(--lh-label, 1.6); font-weight: 650; color: var(--muted); }
+/* Profile body: main column and aside */
+.people-layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 3.5rem; padding-block: 3.5rem 6rem; }
+@media (max-width: 40rem) { .people-layout { gap: 2.5rem; padding-block: 2.25rem 4rem; } }
+.people-main { flex: 999 1 37.5rem; min-width: 0; display: flex; flex-direction: column; gap: 3.5rem; }
+@media (max-width: 40rem) { .people-main { gap: 2.75rem; } }
+.people-aside { flex: 1 1 18.75rem; min-width: 0; display: flex; flex-direction: column; gap: 2rem; }
+.people-sec { scroll-margin-top: 1rem; }
+.people-h2 { margin-bottom: 0.75rem; font-size: clamp(1.4375rem, 1.25rem + 0.5vw, 1.75rem); line-height: var(--lh-h2); font-weight: 800; }
+.people-bio { max-width: none; font-size: 1.0625rem; color: var(--ink-2); }
+.people-bio > :last-child { margin-bottom: 0; }
 
-.people-rows { list-style: none; padding: 0; display: flex; flex-direction: column; }
-.people-rows li { display: flex; }
-.people-row {
-  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0.75rem; min-height: 52px;
-  color: var(--ink); text-decoration: none;
+/* CV rows: date in the start column, entry and place beside it */
+.people-cv { list-style: none; padding: 0; border-bottom: 1px solid var(--line); }
+.people-cv-row { display: grid; grid-template-columns: 9.375rem minmax(0, 1fr); gap: 0.125rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+@media (max-width: 40rem) { .people-cv-row { grid-template-columns: minmax(0, 1fr); } }
+.people-when { font-family: var(--mono); font-size: 0.9375rem; color: var(--signal-ink); }
+.people-what .t { display: block; font-size: 1.0625rem; font-weight: 700; }
+.people-what .w { display: block; font-size: 0.9375rem; color: var(--muted); }
+
+/* Skills reuse the CV row grid as a definition list */
+.people-skills { margin: 0; border-bottom: 1px solid var(--line); }
+.people-skills dt { color: var(--muted); }
+.people-skills dd { margin: 0; }
+
+/* Books: a cover grid when any book has a cover, otherwise CV rows */
+.people-books { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+@media (max-width: 40rem) { .people-books { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.people-book img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.people-book--text { padding: 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.people-book-kind { margin: 0.75rem 0 0; font-size: 0.8125rem; font-weight: 700; color: var(--signal-ink); text-align: start; }
+.people-book--text .people-book-kind { margin-top: 0; }
+.people-book h3 { font-size: 1rem; line-height: var(--lh-h3); font-weight: 700; }
+.people-book-pub { margin: 0.125rem 0 0; font-size: 0.875rem; color: var(--muted); text-align: start; }
+
+/* Teaching */
+.people-courses { list-style: none; padding: 0; border-bottom: 1px solid var(--line); }
+.people-courses li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.125rem 1rem; padding: 0.875rem 0; border-top: 1px solid var(--line); }
+.people-courses .t { font-weight: 700; }
+.people-courses .l { font-size: 0.875rem; color: var(--muted); }
+
+/* Student thesis card */
+.people-thesis { padding: clamp(1.25rem, 3vw, 1.75rem); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.people-thesis h2 { margin: 0.25rem 0 0.875rem; font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); line-height: var(--lh-h3); font-weight: 800; }
+.people-thesis dl { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; margin: 0; font-size: 0.9375rem; }
+.people-thesis dt { font-size: 0.8125rem; color: var(--muted); }
+.people-thesis dd { margin: 0; }
+
+/* Publications on a profile: the shared entries, in a plain list */
+.people-pubs { border-bottom: 1px solid var(--line); }
+.people-more { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 44px; margin-top: 0.5rem; font-size: 0.9375rem; font-weight: 700; text-decoration: none; }
+.people-more:hover { text-decoration: underline; }
+
+/* Aside: CV card, then contact and people lists */
+.people-cvbox { padding: 1.375rem 1.375rem 1.125rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.people-cvbox h2 { font-size: 1.0625rem; font-weight: 800; }
+.people-cvbox p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted); text-align: start; }
+.people-cvbox ul { list-style: none; padding: 0; margin-top: 0.875rem; }
+.people-cvbox li { display: flex; }
+.people-cvbox a {
+  flex: 1 1 auto; display: flex; justify-content: space-between; align-items: center; min-height: 48px;
+  border-top: 1px solid var(--line); font-weight: 700; text-decoration: none;
 }
+.people-cvbox a:hover { text-decoration: underline; }
+.people-cvbox .fmt { font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+.people-side h2 { margin-bottom: 0.5rem; font-size: 0.9375rem; font-weight: 700; color: var(--muted); }
+.people-contact, .people-names, .people-mates { list-style: none; padding: 0; }
+.people-contact li, .people-names li, .people-mates li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+.people-contact a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; overflow-wrap: anywhere; }
+.people-names li { padding: 0.625rem 0; border-top: 1px solid var(--line); }
+.people-names a, .people-mates a { font-weight: 700; color: var(--ink); text-decoration: none; }
+.people-names a:hover, .people-mates a:hover { color: var(--primary); text-decoration: underline; }
+.people-names span { font-size: 0.875rem; color: var(--muted); }
+.people-mates { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.people-mates a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); }
+
+/* Linked person rows used in profile asides (people-row.html) */
+.people-row { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; color: var(--ink); text-decoration: none; }
 .people-row .txt { display: flex; flex-direction: column; min-width: 0; }
 .people-row .n { font-size: 0.9375rem; line-height: 1.6; font-weight: 650; }
-.people-row .r { font-size: 0.8125rem; line-height: var(--lh-label, 1.6); color: var(--muted); }
-[lang|="en"] .people-row .n { line-height: 1.5; }
-a.people-row:hover { color: var(--ink); }
-a.people-row:hover .n { color: var(--primary); text-decoration: underline; text-underline-offset: 0.2em; }
-.people-tile { width: 32px; height: 32px; border-radius: var(--radius-i); }
-
-/* English labels set on a tighter line-height, like the rest of the type scale. */
-[lang|="en"] .people-interests, [lang|="en"] .people-facts, [lang|="en"] .people-sub, [lang|="en"] .people-row { --lh-label: 1.4; }
+.people-row .r { font-size: 0.8125rem; color: var(--muted); }
+a.people-row:hover .n { color: var(--primary); text-decoration: underline; }

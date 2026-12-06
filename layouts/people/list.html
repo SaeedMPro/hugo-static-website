@@ -1,5 +1,7 @@
 {{ define "main" }}
-{{- /* Current members by role (faculty first, as feature cards), then alumni in a table, newest graduates first. */ -}}
+{{- /* Current members by role: faculty as large rows, students as portrait grids. Then alumni as rows, newest graduates
+  first. A role, link or line shows only when its data exists. */ -}}
+{{- $fa := eq site.Language.Lang "fa" -}}
 {{- $current := where .Pages "Params.status" "ne" "alumni" -}}
 {{- $alumni := where .Pages "Params.status" "alumni" -}}
 {{- $groups := slice -}}
@@ -8,83 +10,87 @@
     {{- $groups = $groups | append (dict "key" $role "pages" .ByWeight) -}}
   {{- end -}}
 {{- end }}
-<header class="page-head">
-  <div class="wrap">
-    <h1>{{ .Title }}</h1>
-    {{- with .Params.lead }}
-    <p class="lead">{{ . }}</p>
-    {{- end }}
-    {{- if or $groups $alumni }}
-    <nav class="people-jump" aria-label="{{ i18n "people_onThisPage" }}">
-      <ul>
-        {{- range $groups }}
-        <li><a href="#{{ .key }}">{{ i18n .key }}<span class="count">{{ partial "digits.html" (len .pages) }}</span></a></li>
-        {{- end }}
-        {{- with $alumni }}
-        <li><a href="#alumni">{{ i18n "alumni" }}<span class="count">{{ partial "digits.html" (len .) }}</span></a></li>
-        {{- end }}
-      </ul>
-    </nav>
-    {{- end }}
-  </div>
-</header>
-{{- with .Content }}
-<div class="section">
-  <div class="wrap"><div class="prose">{{ . }}</div></div>
-</div>
-{{- end }}
-{{- range $groups }}
-{{- $feature := eq .key "faculty" }}
-<section class="section people-group" id="{{ .key }}" aria-labelledby="{{ .key }}-title">
-  <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n .key) "id" (printf "%s-title" .key)) }}
-    <div class="grid people-grid{{ if $feature }} people-grid--feature{{ end }}">
+{{ partial "page-head.html" (dict "page" . "kicker" (i18n "people")) }}
+<div class="wrap people-list">
+  {{- if or $groups $alumni }}
+  <nav class="people-jump" aria-label="{{ i18n "people_onThisPage" }}">
+    <ul>
+      {{- range $groups }}
+      {{- $label := cond (in (slice "faculty" "phd" "msc" "bsc") .key) (i18n (printf "deg_%s" .key)) (i18n .key) }}
+      <li><a href="#{{ .key }}">{{ $label }} <span class="count">{{ partial "digits.html" (len .pages) }}</span></a></li>
+      {{- end }}
+      {{- with $alumni }}
+      <li><a href="#alumni">{{ i18n "alumni" }} <span class="count">{{ partial "digits.html" (len .) }}</span></a></li>
+      {{- end }}
+    </ul>
+  </nav>
+  {{- end }}
+
+  {{- with .Content }}
+  <div class="prose people-intro">{{ . }}</div>
+  {{- end }}
+
+  {{- range $groups }}
+  <section class="people-group" id="{{ .key }}" aria-labelledby="{{ .key }}-title">
+    <h2 class="people-group-title" id="{{ .key }}-title">{{ i18n .key }}</h2>
+    {{- if eq .key "faculty" }}
+    <div class="people-facs">
       {{- range .pages }}
-      {{ partial "person-card.html" (dict "page" . "variant" (cond $feature "feature" "compact")) }}
+      {{- $p := . }}
+      {{- $cv := "" }}{{ with partial "people-cvs.html" $p }}{{ $cv = index . 0 }}{{ end }}
+      <article class="people-fac">
+        {{ partial "portrait.html" (dict "page" $p "class" "people-fac-img" "eager" true) }}
+        <div class="body">
+          <h3><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
+          {{- $role := partial "person-role.html" $p }}
+          {{- with $role }}
+          <p class="people-title">{{ . }}</p>
+          {{- end }}
+          {{- with partial "loc.html" (dict "m" $p.Params "k" "interests") }}
+          <p class="people-line">{{ delimit . " · " }}</p>
+          {{- end }}
+          {{- if or $cv $p.Params.email $p.Params.scholar }}
+          <p class="people-links">
+            {{- with $cv }}<a href="{{ .href }}" type="application/pdf"{{ with .hreflang }} hreflang="{{ . }}"{{ end }} aria-label="{{ i18n "people_cvOf" (dict "Name" $p.Title) }}">{{ i18n "people_cv" }}</a>{{ end }}
+            {{- with $p.Params.email }}<a href="mailto:{{ . }}" aria-label="{{ i18n "emailTo" (dict "Name" $p.Title) }}">{{ i18n "email" }}</a>{{ end }}
+            {{- with $p.Params.scholar }}<a href="{{ . }}" aria-label="{{ i18n "people_scholarOf" (dict "Name" $p.Title) }}"><span{{ if $fa }} lang="en" dir="ltr"{{ end }}>Google Scholar</span></a>{{ end }}
+          </p>
+          {{- end }}
+        </div>
+      </article>
       {{- end }}
     </div>
-  </div>
-</section>
-{{- end }}
-{{- with $alumni }}
-{{- /* The table's scroller is the "Alumni" region (it has to be focusable to scroll by keyboard); naming the section
-  too would give two nested regions of the same name. */}}
-<section class="section people-group" id="alumni">
-  <div class="wrap">
-    {{ partial "section-head.html" (dict "title" (i18n "alumni") "id" "alumni-title") }}
-    <div class="table-wrap" role="region" aria-labelledby="alumni-title" tabindex="0">
-      <table class="data people-alumni" aria-labelledby="alumni-title">
-        <thead>
-          <tr>
-            <th scope="col">{{ i18n "name" }}</th>
-            <th scope="col">{{ i18n "degree" }}</th>
-            <th scope="col">{{ i18n "year" }}</th>
-            <th scope="col">{{ i18n "thesis" }}</th>
-            <th scope="col">{{ i18n "position" }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {{- range $a := sort .ByWeight "Params.end_year" "desc" }}
-          <tr>
-            <th scope="row"><a class="people-who" href="{{ $a.RelPermalink }}">{{ partial "avatar.html" (dict "page" $a "size" 32) }}<span>{{ $a.Title }}</span></a></th>
-            <td class="nowrap">{{ partial "people-degree.html" $a }}</td>
-            <td class="nowrap">{{ with $a.Params.end_year }}{{ partial "year.html" (dict "y" . "en" $a.Params.end_year_en) }}{{ end }}</td>
-            <td class="thesis">{{ partial "loc.html" (dict "m" $a.Params "k" "thesis") }}</td>
-            <td class="now">{{ partial "loc.html" (dict "m" $a.Params "k" "position") }}</td>
-          </tr>
-          {{- end }}
-        </tbody>
-      </table>
+    {{- else }}
+    <div class="people-tiles">
+      {{- range .pages }}
+      {{ partial "people-tile.html" . }}
+      {{- end }}
     </div>
-  </div>
-</section>
-{{- end }}
-{{- if not (or $groups $alumni) }}
-<div class="section">
-  <div class="wrap">
-    <p class="empty"><span class="icon-tile icon-tile--sm">{{ partial "icon.html" (dict "name" "people") }}</span><span>{{ i18n "people_empty" }}</span></p>
-  </div>
+    {{- end }}
+  </section>
+  {{- end }}
+
+  {{- with $alumni }}
+  <section class="people-group" id="alumni" aria-labelledby="alumni-title">
+    <h2 class="people-group-title" id="alumni-title">{{ i18n "alumni" }}</h2>
+    <ul class="people-alumni">
+      {{- range $a := sort .ByWeight "Params.end_year" "desc" }}
+      {{- $deg := partial "people-degree.html" $a }}
+      {{- with $a.Params.end_year }}{{ $y := partial "year.html" (dict "y" . "en" $a.Params.end_year_en) }}{{ $deg = cond (ne $deg "") (printf "%s · %s" $deg $y) $y }}{{ end }}
+      <li>
+        <a class="n" href="{{ $a.RelPermalink }}">{{ $a.Title }}</a>
+        <span class="d">{{ $deg }}</span>
+        {{- with partial "loc.html" (dict "m" $a.Params "k" "thesis") }}
+        <span class="t">{{ . }}</span>
+        {{- end }}
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- if not (or $groups $alumni) }}
+  <p class="empty people-empty"><span class="icon-tile icon-tile--sm">{{ partial "icon.html" (dict "name" "people") }}</span><span>{{ i18n "people_empty" }}</span></p>
+  {{- end }}
 </div>
-{{- end }}
-{{ partial "cta-join.html" . }}
 {{ end }}

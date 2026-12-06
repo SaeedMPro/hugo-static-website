@@ -12,9 +12,66 @@ interests_en: ["Software-defined networking", "Traffic engineering", "P4 program
 email: "m.kaviani@example.com"
 scholar: "https://scholar.google.com/"
 github: ""
-photo: ""               
-cv: ""                   
+office_fa: "دانشکده فنی و مهندسی"
+office_en: "Faculty of Engineering"
+photo: ""
+cv: ""                   # legacy single CV; cv_fa / cv_en take precedence
+cv_fa: "cv/kaviani-fa.pdf"
+cv_en: "cv/kaviani-en.pdf"
+cv_updated_fa: "آذر ۱۴۰۵"
+cv_updated_en: "December 2026"
 bio_fa: |
   سرپرست گروه پژوهشی شبکه. پژوهش‌های او بر کنترل متمرکز شبکه، زمان‌بندی جریان در مراکز داده و پایش شبکه با سوییچ‌های برنامه‌پذیر تمرکز دارد.
 bio_en: |
   Leads the networks research group. Her work focuses on centralised network control, flow scheduling in data centres and telemetry with programmable switches.
+
+# Demo CV entries: fictional, like the person.
+education:
+  - when_fa: "۱۳۸۸ تا ۱۳۹۳"
+    when_en: "2009–2014"
+    what_fa: "دکتری · مهندسی کامپیوتر"
+    what_en: "PhD, Computer Engineering"
+    where_fa: "دانشگاه نمونه (نمایشی)"
+    where_en: "Example University (demo)"
+  - when_fa: "۱۳۸۶ تا ۱۳۸۸"
+    when_en: "2007–2009"
+    what_fa: "کارشناسی ارشد · مهندسی کامپیوتر، گرایش شبکه"
+    what_en: "MSc, Computer Engineering (Networks)"
+    where_fa: "دانشگاه نمونه (نمایشی)"
+    where_en: "Example University (demo)"
+  - when_fa: "۱۳۸۲ تا ۱۳۸۶"
+    when_en: "2003–2007"
+    what_fa: "کارشناسی · مهندسی کامپیوتر"
+    what_en: "BSc, Computer Engineering"
+    where_fa: "دانشگاه نمونه (نمایشی)"
+    where_en: "Example University (demo)"
+positions:
+  - when_fa: "۱۴۰۰ تاکنون"
+    when_en: "2021–present"
+    what_fa: "دانشیار"
+    what_en: "Associate Professor"
+    where_fa: "گروه مهندسی کامپیوتر، دانشگاه بوعلی سینا"
+    where_en: "Department of Computer Engineering, Bu-Ali Sina University"
+  - when_fa: "۱۳۹۴ تا ۱۴۰۰"
+    when_en: "2015–2021"
+    what_fa: "استادیار"
+    what_en: "Assistant Professor"
+    where_fa: "گروه مهندسی کامپیوتر، دانشگاه بوعلی سینا"
+    where_en: "Department of Computer Engineering, Bu-Ali Sina University"
+  - when_fa: "۱۳۹۳ تا ۱۳۹۴"
+    when_en: "2014–2015"
+    what_fa: "پژوهشگر پسادکتری"
+    what_en: "Postdoctoral researcher"
+    where_fa: "دانشگاه نمونه (نمایشی)"
+    where_en: "Example University (demo)"
+books:
+  - title_fa: "مبانی شبکه‌های نرم‌افزارمحور"
+    title_en: "Foundations of Software-Defined Networking"
+    kind_fa: "تألیف"
+    kind_en: "Author"
+    publisher_fa: "ناشر نمونه (نمایشی)"
+    publisher_en: "Example Press (demo)"
+    year: "1401"
+    url: ""
+    cover: ""            # "people/kaviani-book.jpg" in static/people/; no cover shows a text entry
+awards: []

@@ -1,0 +1,8 @@
+# The smallest possible record: a name, a role and a short bio. Every other field is optional.
+name_fa: "پویا احمدی"
+name_en: "Pouya Ahmadi"
+role: msc
+bio_fa: |
+  دانشجوی کارشناسی ارشد مهندسی کامپیوتر، گرایش شبکه. به امنیت شبکه، سامانه‌های تشخیص نفوذ و شبیه‌سازی شبکه علاقه دارد.
+bio_en: |
+  MSc student in computer engineering, networks track. Interested in network security, intrusion detection systems and network simulation.

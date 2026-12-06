@@ -95,7 +95,9 @@ Edit the same facts in both languages. After a change, refresh the local server 
 
 ### People
 
-Copy `data/people/kaviani.yaml` to `data/people/<id>.yaml`. The filename is the URL: `karimi.yaml` becomes `/people/karimi/`.
+Copy `data/people/kaviani.yaml` (a full faculty record) or `data/people/ahmadi.yaml` (the smallest record) to `data/people/<id>.yaml`. The filename is the URL: `karimi.yaml` becomes `/people/karimi/`.
+
+Only `name_fa`, `name_en` and `role` are required. Every other field is optional: leave it empty or delete it. A heading, button or link appears only when its field has a value, so a person who sends just a photo and a bio still gets a complete page.
 
 ```yaml
 name_fa: "…"
@@ -118,7 +120,11 @@ orcid: ""              # full URL or the bare id
 github: ""
 website: ""
 photo: ""              # "people/karimi.jpg" in static/people/
-cv: ""                 # "cv/karimi.pdf" in static/cv/
+cv_fa: ""              # "cv/karimi-fa.pdf" in static/cv/
+cv_en: ""              # "cv/karimi-en.pdf"
+cv: ""                 # one CV for both languages; used only when cv_fa and cv_en are empty
+cv_updated_fa: ""      # "آذر ۱۴۰۵": shown in the CV box
+cv_updated_en: ""      # "December 2026"
 start_year: "1403"
 end_year: ""
 position_fa: ""        # alumni: where they are now
@@ -129,7 +135,42 @@ bio_fa: |
 bio_en: |
 ```
 
-To mark someone as graduated, set `status: alumni`, `end_year`, and `position_fa` / `position_en`. With no photo, the page shows initials.
+Optional CV sections. Each is a list, and an entry needs at least its `what` (or `text`) in the page language:
+
+```yaml
+education:             # also: positions, with the same fields
+  - when_fa: "۱۳۸۸ تا ۱۳۹۳"
+    when_en: "2009–2014"
+    what_fa: "دکتری · مهندسی کامپیوتر"
+    what_en: "PhD, Computer Engineering"
+    where_fa: "…"
+    where_en: "…"
+skills:                # student pages
+  - label_fa: "برنامه‌نویسی و ابزارها"
+    label_en: "Programming and tools"
+    items_fa: ["Python", "Mininet"]
+    items_en: ["Python", "Mininet"]
+books:                 # faculty pages
+  - title_fa: "…"
+    title_en: "…"
+    kind_fa: "تألیف"   # or ترجمه
+    kind_en: "Author"  # or Translator
+    publisher_fa: "…"
+    publisher_en: "…"
+    year: "1401"       # a Jalali year becomes Gregorian on English pages
+    url: ""
+    cover: ""          # "people/karimi-book.jpg"; with no cover the book is a text row
+awards:                # faculty pages
+  - when: "1402"
+    text_fa: "…"
+    text_en: "…"
+```
+
+A faculty page also lists that person's courses from `data/courses.yaml` (through `instructors`), their papers, and the students who name them in `advisors`. A student page shows the thesis card from `thesis_fa` / `thesis_en`, and the other current students who share a supervisor.
+
+With no `photo`, the person gets the default silhouette, never initials or an empty box. Portraits are cropped to 4:5 for faculty and 1:1 for students, so a head-and-shoulders photo of at least 800 px on the short side works best.
+
+To mark someone as graduated, set `status: alumni`, `end_year`, and `position_fa` / `position_en`.
 
 Delete `data/people/<id>.yaml`, then remove that id from papers, projects, events, courses, and other people's `advisors`.
 
@@ -264,10 +305,12 @@ Delete both language files together.
 
 These pages already exist. Change both `content/fa/` and `content/en/`, and keep `translationKey` and `layout`.
 
-- Home, `_index.md`: `description` (footer and default meta description), `hero_title` (the page heading), `hero_lead`. Research areas, current people, the five newest papers, and active projects are filled from data.
-- About, `layout: about`: `lead`, `facts` (`value`, `label`, `href`), `labs` (`title`, `text`, optional `image` and `alt`). `href: "research"` links to a section. `href: ""` is plain text. An image path is relative to `static/`.
-- Join, `layout: join`: `lead`, `requirements` (list of strings), `topics` (`title`, `areas`, `project`; the section anchor is `#topics`), `faq` (`q`, `a`). The closing "How to apply" section (`#apply`) uses the group email from `hugo.toml`.
-- Contact, `layout: contact`: `lead`, `office_hours`, `directions` (Markdown). Address, email, and the map link come from `hugo.toml`.
+- Home, `_index.md`: `description` (footer and default meta description), `hero_title` (the page heading), `hero_lead`. The About summary and labs (from the About page), research areas, current people, the six newest papers, and active projects are filled from data.
+- About, `layout: about`: `lead`, the introduction as the Markdown body, `facts` and `labs`.
+  - `facts` rows have a `label` and a `value`, or `from` to fill the value from the site: `department` or `faculty` (the params of that name in `hugo.toml`), `faculty_count` or `areas_count`. With `from`, `value` is added after the filled-in value. A row with no value is left out.
+  - `labs` entries have `title`, `text`, `short` (the one-line version for the home page), `remote: true` for a lab used from a distance, `url` (empty for no link) and `tools` (software names, shown as tags). Labs are text only: no photos.
+- Join, `layout: join`: `lead`, `requirements` (list of strings), `topics` (`title`, `areas`, `project`; the section anchor is `#topics`), `faq` (`q`, `a`). `apply` is the text of the closing "How to apply" section (`#apply`), shown with the group email from `hugo.toml`.
+- Contact, `layout: contact`: `lead`, `office_hours` (also shown on the About page), optional `directions` (Markdown). Address, email, and the map link come from `hugo.toml`; the faculty list and their emails come from `data/people/`.
 
 Section list pages only need `title` and `lead` in `content/fa/<section>/_index.md` and the English copy: `people`, `research`, `projects`, `publications`, `news`, `events`, `resources`. Teaching also has `supervision_title` and `supervision_text`. Keep the `outputs` line on news, events, and publications.
 
@@ -290,4 +333,4 @@ In `hugo.toml`:
 
 Labels for buttons, roles, and empty states are in `i18n/fa.toml` and `i18n/en.toml`. Add a new key to both files.
 
-Paths for `photo`, `cv`, `pdf`, and `slides` have no leading slash. `photo: "people/karimi.jpg"` means the file `static/people/karimi.jpg`.
+Paths for `photo`, `cv`, `cv_fa`, `cv_en`, `pdf`, and `slides` have no leading slash. `photo: "people/karimi.jpg"` means the file `static/people/karimi.jpg`.

@@ -28,6 +28,17 @@
   pdf: ""
   doi: ""
   code: ""
+- id: moghadam2025thesis
+  year: 2025
+  type: thesis
+  degree: msc
+  areas: ["iot"]
+  title: "Energy-Aware Routing in Wireless Sensor Networks"
+  authors: [moghadam]
+  venue: "MSc thesis, Bu-Ali Sina University"
+  pdf: ""
+  doi: ""
+  code: ""
 - id: tavakoli2024lb
   year: 2024
   type: conference

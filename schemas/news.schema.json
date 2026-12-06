@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "News story front matter (content/<lang>/news/<id>.md)",
+  "type": "object",
+  "required": ["title", "date", "translationKey"],
+  "properties": {
+    "title": {"$ref": "common.schema.json#/$defs/required_text"},
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?( ?(Z|[+-][0-9]{2}:?[0-9]{2}))?)?$",
+      "description": "YYYY-MM-DD, optionally with a time and a time zone (2026-01-16T10:00:00+03:30)."
+    },
+    "translationKey": {"$ref": "common.schema.json#/$defs/id", "description": "The same in both language files."},
+    "summary": {"$ref": "common.schema.json#/$defs/text"},
+    "people": {"$ref": "common.schema.json#/$defs/people_refs"},
+    "publications": {"$ref": "common.schema.json#/$defs/publication_refs"}
+  }
+}

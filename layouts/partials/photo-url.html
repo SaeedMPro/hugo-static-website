@@ -1,0 +1,20 @@
+{{- /* context: a person's photo value ("people/karimi.jpg" under static/, or a full URL). Returns the URL to use, or ""
+  when it is empty or the file is not in static/ (with a build warning), so the caller shows the default silhouette
+  instead of a broken image. */ -}}
+{{- $u := . | default "" -}}
+{{- $res := "" -}}
+{{- if $u -}}
+  {{- if or (hasPrefix $u "http://") (hasPrefix $u "https://") (hasPrefix $u "//") -}}
+    {{- $res = $u -}}
+  {{- else -}}
+    {{- $file := path.Join "static" (strings.TrimPrefix "/" $u) -}}
+    {{- $found := false -}}
+    {{- if fileExists $file }}{{ $found = not (os.Stat $file).IsDir }}{{ end -}}
+    {{- if $found -}}
+      {{- $res = partial "pages-url.html" $u -}}
+    {{- else -}}
+      {{- warnf "photo: file not found: static/%s (showing the default silhouette)" (strings.TrimPrefix "/" $u) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $res -}}

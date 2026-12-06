@@ -1,0 +1,21 @@
+# Test fixture: a finished project with every field.
+title_fa: "پروژهٔ آزمایشی"
+title_en: "Fixture project"
+status: done
+weight: 99
+areas: ["zz-sample-area"]
+members: [zz-sample-faculty, zz-sample-phd, zz-sample-alumni]
+publications: [zz-sample-journal, zz-sample-conference]
+code: "https://github.com/zz-sample/project"
+tools: ["Mininet", "ONOS"]
+summary_fa: "خلاصهٔ پروژهٔ آزمایشی."
+summary_en: "Summary of the fixture project."
+body_fa: |
+  متن پروژه.
+body_en: |
+  Project text.
+start_year: "1400"
+end_year: "1403"
+end_year_en: "2024"
+funding_fa: "حامی آزمایشی"
+funding_en: "Fixture funder"

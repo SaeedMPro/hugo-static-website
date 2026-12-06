@@ -1,0 +1,6 @@
+# Test fixture: the roles that the demo data does not use.
+name_fa: "پژوهشگر پسادکتری نمونه"
+name_en: "Sample Postdoc"
+role: postdoc
+status: current
+advisors: ["zz-sample-faculty"]

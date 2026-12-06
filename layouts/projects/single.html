@@ -26,7 +26,7 @@
 {{- $kicker := slice $status -}}
 {{- range $areas }}{{ $kicker = $kicker | append .Title }}{{ end -}}
 
-{{- /* Optional facts from the README's project fields: the period from the Jalali start/end years (Gregorian on
+{{- /* Optional facts from the project fields in docs/content.md: the period from the Jalali start/end years (Gregorian on
   English pages) and the funding line. */ -}}
 {{- $start := "" -}}
 {{- $end := "" -}}

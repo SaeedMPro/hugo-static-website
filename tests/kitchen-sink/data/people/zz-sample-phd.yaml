@@ -1,0 +1,25 @@
+# Test fixture: a current PhD student with skills, a thesis and one CV for both languages.
+name_fa: "دانشجوی دکتری نمونه"
+name_en: "Sample PhD Student"
+role: phd
+status: current
+weight: 99
+areas: ["zz-sample-area"]
+advisors: ["zz-sample-faculty"]
+start_year: "1401"
+start_year_en: "2022"
+interests_fa: ["آزمون"]
+interests_en: ["Testing"]
+email: "phd.sample@mctn.test"
+github: "https://github.com/zz-sample-phd"
+photo: "people/zz-sample.jpg"
+cv: "cv/zz-sample-en.pdf"
+thesis_fa: "پایان‌نامهٔ آزمایشی دکتری"
+thesis_en: "A fixture PhD thesis"
+bio_fa: "زندگی‌نامهٔ کوتاه."
+bio_en: "A short biography."
+skills:
+  - label_fa: "ابزارها"
+    label_en: "Tools"
+    items_fa: ["Python", "Mininet"]
+    items_en: ["Python", "Mininet"]

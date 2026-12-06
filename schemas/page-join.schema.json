@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Join page front matter (content/<lang>/join.md)",
+  "type": "object",
+  "required": ["title", "layout"],
+  "properties": {
+    "title": {"$ref": "common.schema.json#/$defs/required_text"},
+    "layout": {"const": "join"},
+    "lead": {"$ref": "common.schema.json#/$defs/text"},
+    "requirements": {"$ref": "common.schema.json#/$defs/text_list"},
+    "topics": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {"$ref": "common.schema.json#/$defs/required_text"},
+          "areas": {"$ref": "common.schema.json#/$defs/area_refs"},
+          "project": {"$ref": "common.schema.json#/$defs/project_ref"}
+        }
+      }
+    },
+    "faq": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["q", "a"],
+        "additionalProperties": false,
+        "properties": {
+          "q": {"$ref": "common.schema.json#/$defs/required_text"},
+          "a": {"$ref": "common.schema.json#/$defs/required_text"}
+        }
+      }
+    },
+    "apply": {"$ref": "common.schema.json#/$defs/text"}
+  }
+}

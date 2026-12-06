@@ -1,0 +1,39 @@
+# Test fixture: added to the end of data/publications.yaml in the kitchen-sink build. One entry per type, with every
+# link, a Persian citation, and outside authors written as names in both scripts.
+- id: zz-sample-journal
+  year: 2030
+  type: journal
+  lang: en
+  areas: ["zz-sample-area"]
+  title: "A Fixture Journal Paper on P4 and IoT"
+  authors: [zz-sample-faculty, "A. Outside", zz-sample-phd]
+  venue: "Journal of Fixtures"
+  pdf: "papers/zz-sample.pdf"
+  doi: "10.1000/zz-sample.2030.1"
+  url: "https://zz-sample.test/paper"
+  code: "https://github.com/zz-sample/paper"
+  slides: "https://zz-sample.test/slides"
+- id: zz-sample-conference
+  year: 2030
+  type: conference
+  lang: fa
+  areas: ["zz-sample-area"]
+  title: "مقالهٔ کنفرانسی آزمایشی"
+  authors: [zz-sample-phd, "علی بیرونی", zz-sample-faculty]
+  venue: "کنفرانس آزمایشی"
+  doi: "10.1000/zz-sample.2030.2"
+- id: zz-sample-thesis
+  year: 2024
+  type: thesis
+  degree: msc
+  school: "Fixture University"
+  areas: ["zz-sample-area"]
+  title: "A Fixture MSc Thesis"
+  authors: [zz-sample-alumni]
+  venue: "MSc thesis, Fixture University"
+- id: zz-sample-preprint
+  year: 2030
+  type: preprint
+  title: "A Fixture Preprint"
+  authors: [zz-sample-faculty]
+  url: "https://zz-sample.test/preprint"

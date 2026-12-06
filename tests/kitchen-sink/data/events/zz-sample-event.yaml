@@ -1,0 +1,24 @@
+# Test fixture: an event with a speaker from outside the group and every link.
+type: "talk"
+date: "2026-01-15"
+time: "14:00–15:00"
+title_fa: "سخنرانی آزمایشی"
+title_en: "Fixture talk"
+speaker: ""
+speaker_fa: "سخنران مهمان"
+speaker_en: "Guest Speaker"
+supervisor: "zz-sample-faculty"
+location_fa: "تالار ۱"
+location_en: "Hall 1"
+summary_fa: "خلاصهٔ سخنرانی."
+summary_en: "Summary of the talk."
+body_fa: |
+  متن سخنرانی.
+body_en: |
+  Talk text.
+slides: "papers/zz-sample.pdf"
+video: "https://zz-sample.test/video"
+online: "https://zz-sample.test/live"
+news: "zz-sample-news"
+publications: ["zz-sample-journal"]
+projects: ["zz-sample-project"]

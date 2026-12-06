@@ -1,0 +1,65 @@
+# Test fixture (tests/kitchen-sink): a faculty record with every optional field. CI builds the site with these records
+# added, so a template that breaks on a rarely used field fails the pull request, not the first real profile.
+name_fa: "دکتر نمونهٔ کامل"
+name_en: "Dr. Full Sample"
+role: faculty
+status: current
+weight: 99
+areas: ["zz-sample-area"]
+advisors: []
+title_fa: "استاد"
+title_en: "Professor"
+interests_fa: ["آزمون قالب‌ها", "داده‌های کامل"]
+interests_en: ["Template testing", "Complete data"]
+email: "full.sample@mctn.test"
+phone: "+98 81 0000 0000"
+office_fa: "اتاق ۱۰۱"
+office_en: "Room 101"
+scholar: "https://scholar.google.com/citations?user=ZZSAMPLE"
+orcid: "0000-0002-1825-0097"
+github: "https://github.com/zz-sample"
+website: "https://zz-sample.test/"
+photo: "people/zz-sample.jpg"
+cv: ""
+cv_fa: "cv/zz-sample-fa.pdf"
+cv_en: "cv/zz-sample-en.pdf"
+cv_updated_fa: "آذر ۱۴۰۵"
+cv_updated_en: "December 2026"
+bio_fa: |
+  متن آزمایشی زندگی‌نامه با **قالب‌بندی**.
+bio_en: |
+  Fixture biography with **formatting**.
+education:
+  - when_fa: "۱۳۸۸ تا ۱۳۹۳"
+    when_en: "2009–2014"
+    what_fa: "دکتری · مهندسی کامپیوتر"
+    what_en: "PhD, Computer Engineering"
+    where_fa: "دانشگاه آزمون"
+    where_en: "Fixture University"
+  - what_fa: "کارشناسی"
+    what_en: "BSc"
+positions:
+  - when_fa: "۱۴۰۰ تاکنون"
+    when_en: "2021–present"
+    what_fa: "استاد"
+    what_en: "Professor"
+    where_fa: "دانشگاه آزمون"
+    where_en: "Fixture University"
+books:
+  - title_fa: "کتاب آزمایشی با جلد"
+    title_en: "Fixture Book with a Cover"
+    kind_fa: "تألیف"
+    kind_en: "Author"
+    publisher_fa: "ناشر آزمون"
+    publisher_en: "Fixture Press"
+    year: "1401"
+    url: "https://zz-sample.test/book"
+    cover: "people/zz-sample-book.jpg"
+  - title_fa: "کتاب آزمایشی بی‌جلد"
+    title_en: "Fixture Book without a Cover"
+    kind_fa: "ترجمه"
+    kind_en: "Translator"
+awards:
+  - when: "1402"
+    text_fa: "جایزهٔ آزمایشی"
+    text_en: "Fixture award"

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Shared definitions for the content schemas. Custom keywords read by scripts/check_content.py: x-ref names the collection an id must exist in (people, areas, projects, publications, news); x-file marks a path under static/ that must exist; x-author marks a publication author (a person id, or a name written with a capital letter, a space or Persian letters).",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Lower-case letters, digits and hyphens, starting with a letter."
+    },
+    "text": {"type": ["string", "null"]},
+    "required_text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "text_list": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}},
+    "weight": {"type": ["integer", "null"], "description": "Smaller numbers appear first."},
+    "year": {
+      "description": "A four-digit year in ASCII digits (Jalali on people and projects), or empty. Persian digits break the English pages.",
+      "anyOf": [
+        {"type": "string", "pattern": "^([0-9]{4})?$"},
+        {"type": "integer", "minimum": 1000, "maximum": 9999},
+        {"type": "null"}
+      ]
+    },
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "YYYY-MM-DD"},
+    "url": {
+      "type": ["string", "null"],
+      "pattern": "^(https?://\\S+)?$",
+      "description": "A full web address starting with https://, or empty."
+    },
+    "email": {"type": ["string", "null"], "pattern": "^([^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,})?$"},
+    "file": {
+      "type": ["string", "null"],
+      "pattern": "^(\\S+)?$",
+      "description": "A path under static/, such as people/karimi.jpg (the file must exist), or a full web address, or empty.",
+      "x-file": true
+    },
+    "doi": {
+      "type": ["string", "null"],
+      "pattern": "^(10\\.[0-9]{4,9}/\\S+)?$",
+      "description": "The DOI only, such as 10.1109/ABC.2026.123, without https://doi.org/."
+    },
+    "orcid": {
+      "type": ["string", "null"],
+      "pattern": "^((https://orcid\\.org/)?[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X])?$",
+      "description": "The ORCID iD, bare or as a full https://orcid.org/ address."
+    },
+    "person_ref": {"type": ["string", "null"], "x-ref": "people"},
+    "project_ref": {"type": ["string", "null"], "x-ref": "projects"},
+    "publication_ref": {"type": ["string", "null"], "x-ref": "publications"},
+    "news_ref": {"type": ["string", "null"], "x-ref": "news"},
+    "people_refs": {"type": ["array", "null"], "items": {"type": "string", "x-ref": "people"}},
+    "area_refs": {"type": ["array", "null"], "items": {"type": "string", "x-ref": "areas"}},
+    "project_refs": {"type": ["array", "null"], "items": {"type": "string", "x-ref": "projects"}},
+    "publication_refs": {"type": ["array", "null"], "items": {"type": "string", "x-ref": "publications"}}
+  }
+}

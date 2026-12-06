@@ -7,7 +7,7 @@
 {{- $s.SetInMap "ld" "url" $p.Permalink -}}
 {{- with partial "loc.html" (dict "m" $p.Params "k" "title") }}{{ $s.SetInMap "ld" "jobTitle" . }}{{ end -}}
 {{- with $p.Params.email }}{{ $s.SetInMap "ld" "email" (printf "mailto:%s" .) }}{{ end -}}
-{{- with $p.Params.photo }}{{ $s.SetInMap "ld" "image" ((partial "pages-url.html" .) | absURL) }}{{ end -}}
+{{- with partial "photo-url.html" $p.Params.photo }}{{ $s.SetInMap "ld" "image" (. | absURL) }}{{ end -}}
 {{- with $p.Params.phone }}{{ $s.SetInMap "ld" "telephone" . }}{{ end -}}
 {{- with partial "loc.html" (dict "m" $p.Params "k" "interests") }}{{ $s.SetInMap "ld" "knowsAbout" . }}{{ end -}}
 {{- $same := slice -}}

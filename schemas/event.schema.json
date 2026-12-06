@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event (data/events/<id>.yaml)",
+  "type": "object",
+  "required": ["type", "date", "title_fa", "title_en"],
+  "additionalProperties": false,
+  "properties": {
+    "type": {"enum": ["seminar", "defense", "workshop", "talk"]},
+    "date": {"$ref": "common.schema.json#/$defs/date"},
+    "time": {"$ref": "common.schema.json#/$defs/text"},
+    "title_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+    "title_en": {"$ref": "common.schema.json#/$defs/required_text"},
+    "speaker": {
+      "$ref": "common.schema.json#/$defs/person_ref",
+      "description": "A person id. For a speaker who is not a member, use speaker_fa and speaker_en."
+    },
+    "speaker_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "speaker_en": {"$ref": "common.schema.json#/$defs/text"},
+    "supervisor": {"$ref": "common.schema.json#/$defs/person_ref"},
+    "location_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "location_en": {"$ref": "common.schema.json#/$defs/text"},
+    "summary_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "summary_en": {"$ref": "common.schema.json#/$defs/text"},
+    "body_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "body_en": {"$ref": "common.schema.json#/$defs/text"},
+    "slides": {"$ref": "common.schema.json#/$defs/file", "description": "A web address, or a path under static/."},
+    "video": {"$ref": "common.schema.json#/$defs/url"},
+    "online": {"$ref": "common.schema.json#/$defs/url", "description": "Shown only while the event is upcoming."},
+    "news": {"$ref": "common.schema.json#/$defs/news_ref", "description": "translationKey of a news story."},
+    "publications": {"$ref": "common.schema.json#/$defs/publication_refs"},
+    "projects": {"$ref": "common.schema.json#/$defs/project_refs"}
+  }
+}

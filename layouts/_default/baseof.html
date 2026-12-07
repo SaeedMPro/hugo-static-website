@@ -11,8 +11,11 @@
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}
-  {{ $js := resources.Get "js/site.js" | minify | fingerprint }}
+  {{ partial "search-overlay.html" . }}
+  {{- range slice "js/site.js" "js/search.js" }}
+  {{ $js := resources.Get . | minify | fingerprint }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{- end }}
   {{ block "scripts" . }}{{ end }}
 </body>
 </html>

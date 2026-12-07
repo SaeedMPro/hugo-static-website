@@ -14,11 +14,11 @@
 {{- range slice $p.Params.scholar $p.Params.github $p.Params.website -}}{{ with . }}{{ $same = $same | append . }}{{ end }}{{- end -}}
 {{- with $p.Params.orcid }}{{ $same = $same | append (cond (hasPrefix . "http") . (printf "https://orcid.org/%s" .)) }}{{ end -}}
 {{- with $same }}{{ $s.SetInMap "ld" "sameAs" . }}{{ end -}}
-{{- $uni := dict "@type" "CollegeOrUniversity" "name" site.Params.university -}}
+{{- $uni := dict "@type" "CollegeOrUniversity" "name" (partial "site-param.html" "university") -}}
 {{- if eq $p.Params.status "alumni" -}}
   {{- $s.SetInMap "ld" "alumniOf" $uni -}}
 {{- else -}}
   {{- $s.SetInMap "ld" "affiliation" $uni -}}
-  {{- $s.SetInMap "ld" "memberOf" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" site.Params.group) "url" site.Home.Permalink) -}}
+  {{- $s.SetInMap "ld" "memberOf" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" (partial "site-param.html" "group")) "url" site.Home.Permalink) -}}
 {{- end }}
 <script type="application/ld+json">{{ $s.Get "ld" | jsonify | safeJS }}</script>

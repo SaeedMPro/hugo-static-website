@@ -17,11 +17,6 @@ disableKinds = ["taxonomy", "term"]
     weight = 1
     title = "MCTN"
     [languages.fa.params]
-      department = "گروه مهندسی کامپیوتر"
-      group = "گروه پژوهشی شبکه‌های کامپیوتری"
-      university = "دانشگاه بوعلی سینا"
-      faculty = "دانشکده فنی و مهندسی، دانشگاه بوعلی سینا"
-      address = "همدان، دانشگاه بوعلی سینا، دانشکده فنی و مهندسی، گروه مهندسی کامپیوتر"
       seminar = "چهارشنبه‌ها، ساعت ۱۴ · آزمایشگاه پژوهشی شبکه"
   [languages.en]
     languageName = "English"
@@ -30,19 +25,13 @@ disableKinds = ["taxonomy", "term"]
     weight = 2
     title = "MCTN"
     [languages.en.params]
-      department = "Department of Computer Engineering"
-      group = "Computer Networks Research Group"
-      university = "Bu-Ali Sina University"
-      faculty = "Faculty of Engineering, Bu-Ali Sina University"
-      address = "Department of Computer Engineering, Faculty of Engineering, Bu-Ali Sina University, Hamedan, Iran"
       seminar = "Wednesdays, 14:00 · Network research laboratory"
 
 [params]
+  # The group's name, university, address, email, phone and map link are in data/site.yaml (the admin editor's
+  # "Site settings"); layouts read them through partials/site-param.html.
   demo = true
-  email = "netlab@example.com"
-  phone = ""
   github = "https://github.com/"
-  map = "https://www.openstreetmap.org/search?query=Bu-Ali%20Sina%20University%20Hamedan"
   # Footer credit: the username of the person who designed and built the site, the same in both languages. Empty hides it.
   credit = "SaeedMPro"
   # Link for the footer credit (a personal site or GitHub profile). Empty shows the username without a link.

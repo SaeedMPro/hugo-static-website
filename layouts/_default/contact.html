@@ -8,15 +8,15 @@
 <section class="pg-contact" aria-label="{{ i18n "pages_contactDetails" }}">
   <div class="wrap pg-contact-grid">
     <div class="pg-contact-main">
-      {{- if or site.Params.email site.Params.address site.Params.phone .Params.office_hours }}
+      {{- if or (partial "site-param.html" "email") (partial "site-param.html" "address") (partial "site-param.html" "phone") .Params.office_hours }}
       <dl class="pg-dl pg-dl--contact">
-        {{- with site.Params.email }}
+        {{- with (partial "site-param.html" "email") }}
         <div><dt>{{ i18n "pages_groupEmail" }}</dt><dd><a class="pg-email" href="mailto:{{ . }}" dir="ltr">{{ . }}</a></dd></div>
         {{- end }}
-        {{- with site.Params.address }}
+        {{- with (partial "site-param.html" "address") }}
         <div><dt>{{ i18n "address" }}</dt><dd><address>{{ . }}</address></dd></div>
         {{- end }}
-        {{- with site.Params.phone }}
+        {{- with (partial "site-param.html" "phone") }}
         <div><dt>{{ i18n "phone" }}</dt><dd><a href="tel:{{ replaceRE `[^0-9+]` "" . }}" dir="ltr">{{ partial "digits.html" . }}</a></dd></div>
         {{- end }}
         {{- with $.Params.office_hours }}
@@ -49,7 +49,7 @@
       {{- end }}
     </div>
 
-    {{- with site.Params.map }}
+    {{- with (partial "site-param.html" "map") }}
     <div class="pg-map pg-map--contact">
       <div class="pg-map-art">{{ partial "pages-map-art.html" . }}</div>
       <a class="pg-map-link" href="{{ . }}">{{ i18n "pages_openMap" }}{{ partial "icon.html" (dict "name" "external" "size" 18) }}</a>

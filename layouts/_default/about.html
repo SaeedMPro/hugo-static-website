@@ -11,8 +11,8 @@
 {{- range .Params.facts -}}
   {{- $auto := "" -}}
   {{- with .from -}}
-    {{- if eq . "department" }}{{ $auto = site.Params.department -}}
-    {{- else if eq . "faculty" }}{{ $auto = site.Params.faculty -}}
+    {{- if eq . "department" }}{{ $auto = (partial "site-param.html" "department") -}}
+    {{- else if eq . "faculty" }}{{ $auto = (partial "site-param.html" "faculty") -}}
     {{- else if eq . "faculty_count" }}{{ with len (partial "pages-faculty.html" $) }}{{ $auto = partial "digits.html" (i18n "pages_facultyCount" .) }}{{ end -}}
     {{- else if eq . "areas_count" }}{{ with len $areas }}{{ $auto = partial "digits.html" (i18n "pages_areasCount" .) }}{{ end -}}
     {{- else }}{{ warnf "about: unknown facts.from %q" . }}{{ end -}}
@@ -96,15 +96,15 @@
 </section>
 {{- end }}
 
-{{- with site.Params.address }}
+{{- with (partial "site-param.html" "address") }}
 <section class="pg-sec pg-sec--band" id="location" aria-labelledby="location-title">
   <div class="wrap pg-place">
     <div class="pg-place-text">
       <h2 class="pg-h2" id="location-title">{{ i18n "pages_location" }}</h2>
       <address>{{ . }}</address>
-      {{- if or site.Params.email $hours }}
+      {{- if or (partial "site-param.html" "email") $hours }}
       <dl class="pg-dl pg-dl--place">
-        {{- with site.Params.email }}
+        {{- with (partial "site-param.html" "email") }}
         <div><dt>{{ i18n "email" }}</dt><dd><a href="mailto:{{ . }}" dir="ltr">{{ . }}</a></dd></div>
         {{- end }}
         {{- with $hours }}
@@ -116,7 +116,7 @@
       <a class="pg-more pg-place-more" href="{{ .RelPermalink }}">{{ i18n "pages_mapAndContact" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
       {{- end }}
     </div>
-    {{- with site.Params.map }}
+    {{- with (partial "site-param.html" "map") }}
     <div class="pg-map pg-map--about">
       <div class="pg-map-art">{{ partial "pages-map-art.html" . }}</div>
       <a class="pg-map-link" href="{{ . }}">{{ i18n "pages_openMap" }}{{ partial "icon.html" (dict "name" "external" "size" 18) }}</a>

@@ -14,7 +14,7 @@
   <div class="wrap masthead-bar">
     <a class="brand" href="{{ site.Home.RelPermalink }}">
       {{ partial "logo.html" . }}
-      <span class="brand-text"><span class="brand-word">MCTN</span><span class="brand-desc">{{ site.Params.group }} · {{ site.Params.university }}</span></span>
+      <span class="brand-text"><span class="brand-word">MCTN</span><span class="brand-desc">{{ (partial "site-param.html" "group") }} · {{ (partial "site-param.html" "university") }}</span></span>
     </a>
     <nav class="site-nav" id="site-nav" aria-label="{{ i18n "mainMenu" }}">
       <ul>

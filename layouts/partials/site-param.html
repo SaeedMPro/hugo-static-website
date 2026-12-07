@@ -1,0 +1,8 @@
+{{- /* The group's details, edited in data/site.yaml (the admin editor's "Site settings"): context is the key, such as
+  "university". Returns <key>_<lang>, else <key>, else the same key in hugo.toml's params. A key present but empty
+  stays empty, so clearing a value in the editor hides it. */ -}}
+{{- $d := site.Data.site | default dict -}}
+{{- $k := printf "%s_%s" . site.Language.Lang -}}
+{{- $v := "" -}}
+{{- if isset $d $k }}{{ $v = index $d $k }}{{ else if isset $d . }}{{ $v = index $d . }}{{ else }}{{ $v = index site.Params . }}{{ end -}}
+{{- return $v -}}

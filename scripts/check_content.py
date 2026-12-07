@@ -225,6 +225,9 @@ COLLECTIONS = [
                "translationKey"),
     Collection("join", "page-join.schema.json", ("content/*/join.md",), "page"),
     Collection("about", "page-about.schema.json", ("content/*/about.md",), "page"),
+    Collection("contact", "page-contact.schema.json", ("content/*/contact.md",), "page"),
+    Collection("home", "page-home.schema.json", ("content/*/_index.md",), "page"),
+    Collection("site", "site.schema.json", _yaml("data/site"), "file"),
 ]
 
 
@@ -282,8 +285,9 @@ class Site:
     def _load(self, c: Collection):
         files = sorted({p for pattern in c.patterns for p in self.root.glob(pattern)})
         stems = {}
+        named = any(pattern.endswith("/_index.md") for pattern in c.patterns)
         for p in files:
-            if p.name == "_index.md":
+            if p.name == "_index.md" and not named:  # section intros, unless the collection asks for them by name
                 continue
             rel = p.relative_to(self.root).as_posix()
             try:

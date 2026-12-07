@@ -13,6 +13,7 @@
     "members": {"$ref": "common.schema.json#/$defs/people_refs"},
     "publications": {"$ref": "common.schema.json#/$defs/publication_refs"},
     "code": {"$ref": "common.schema.json#/$defs/url"},
+    "image": {"$ref": "common.schema.json#/$defs/file"},
     "tools": {"$ref": "common.schema.json#/$defs/text_list"},
     "summary_fa": {"$ref": "common.schema.json#/$defs/text"},
     "summary_en": {"$ref": "common.schema.json#/$defs/text"},

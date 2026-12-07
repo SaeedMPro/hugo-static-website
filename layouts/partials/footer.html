@@ -7,7 +7,7 @@
       <div class="footer-brand">
         <a class="brand" href="{{ site.Home.RelPermalink }}">
           {{ partial "logo.html" . }}
-          <span class="brand-text"><span class="brand-word">MCTN</span><span class="brand-desc">{{ site.Params.group }} · {{ site.Params.university }}</span></span>
+          <span class="brand-text"><span class="brand-word">MCTN</span><span class="brand-desc">{{ (partial "site-param.html" "group") }} · {{ (partial "site-param.html" "university") }}</span></span>
         </a>
         <p class="footer-mission">{{ site.Home.Description }}</p>
       </div>
@@ -28,13 +28,13 @@
           <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
           {{- end }}{{ end }}
         </ul>
-        <address>{{ site.Params.address }}</address>
-        <a class="email" href="mailto:{{ site.Params.email }}" dir="ltr">{{ partial "icon.html" (dict "name" "mail" "size" 18) }}<span>{{ site.Params.email }}</span></a>
+        <address>{{ (partial "site-param.html" "address") }}</address>
+        <a class="email" href="mailto:{{ (partial "site-param.html" "email") }}" dir="ltr">{{ partial "icon.html" (dict "name" "mail" "size" 18) }}<span>{{ (partial "site-param.html" "email") }}</span></a>
       </div>
     </div>
     <div class="footer-bottom">
       <p class="footer-legal">
-        <span>© {{ $year }} MCTN · {{ site.Params.faculty }}</span>
+        <span>© {{ $year }} MCTN · {{ (partial "site-param.html" "faculty") }}</span>
         {{- with site.Params.credit }}
         {{- $name := . }}
         {{- with site.Params.credit_url }}

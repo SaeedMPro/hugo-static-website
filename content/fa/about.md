@@ -4,7 +4,7 @@ translationKey: "about"
 layout: "about"
 lead: "پژوهش در شبکه‌های کامپیوتری، در گروه مهندسی کامپیوتر دانشگاه بوعلی سینا."
 # Facts beside the introduction, in order. Each row has a label and a value. Instead of typing a value, "from" fills it
-# from the site: department and faculty (the site params of that name in hugo.toml), faculty_count (the number of
+# from the site: department and faculty (from data/site.yaml), faculty_count (the number of
 # current faculty members) or areas_count (the number of research areas). "value" is plain text; with "from" it is
 # added after the filled-in value. A row with no value is left out.
 facts:

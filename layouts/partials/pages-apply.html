@@ -7,7 +7,7 @@
       <h2 class="pg-h2" id="apply-title">{{ i18n "pages_howToApply" }}</h2>
       <p>{{ .Params.apply | default (i18n "pages_applyText") }}</p>
     </div>
-    {{- with site.Params.email }}
+    {{- with (partial "site-param.html" "email") }}
     <a class="pg-apply-btn" href="mailto:{{ . }}" dir="ltr">{{ partial "icon.html" (dict "name" "mail" "size" 20) }}<span>{{ . }}</span></a>
     {{- else }}{{ with $contact }}
     <a class="pg-apply-btn" href="{{ .RelPermalink }}">{{ .LinkTitle }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>

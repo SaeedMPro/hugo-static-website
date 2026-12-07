@@ -1,0 +1,8 @@
+{{- /* The search panel over the current page. The header's search button (data-srch-open) opens it with JavaScript;
+  search.js slides it down under the header and back up on close. Without JavaScript the button is a plain link to
+  the search page. Not on the search page itself. */ -}}
+{{- with site.GetPage "search" }}{{ if ne $.RelPermalink .RelPermalink }}
+<dialog class="srch-dialog" id="srch-dialog" aria-labelledby="srch-title" data-srch-dialog>
+  {{ partial "search-panel.html" (dict "page" . "overlay" true) }}
+</dialog>
+{{- end }}{{ end }}

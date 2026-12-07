@@ -4,7 +4,15 @@
 /* Search: navy header with the search box, the summary line under it. */
 .srch-head { --focus: var(--night-signal); background: var(--night); color: var(--on-night); }
 .srch-head .wrap { padding-block: 2.75rem; }
-.srch-head h1 { color: var(--on-night); font-size: clamp(1.875rem, 1rem + 2vw, 2.75rem); line-height: var(--lh-h1); font-weight: 800; }
+.srch-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.srch-head .srch-title { color: var(--on-night); font-size: clamp(1.875rem, 1rem + 2vw, 2.75rem); line-height: var(--lh-h1); font-weight: 800; }
+.srch-close {
+  flex: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding-inline: 0.875rem 1.125rem;
+  border: 1px solid color-mix(in srgb, var(--on-night) 35%, transparent); border-radius: 999px;
+  background: transparent; color: var(--on-night); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer;
+}
+.srch-close:hover { border-color: var(--on-night-link); color: var(--on-night-link); }
+.srch-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .srch-form { max-width: 52.5rem; margin-top: 1.125rem; }
 .srch-form label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.6; color: var(--on-night-muted); }
 .srch-bar { display: flex; flex-wrap: wrap; gap: 0.625rem; }
@@ -116,6 +124,27 @@
   .srch-text { -webkit-line-clamp: 3; }
 }
 
+/* Search over the page (search-overlay.html): a modal <dialog> filling the window under the header, which stays in
+   view. search.js sets --srch-top to the header's bottom edge; the panel drops down from it and rolls back up.
+   While it is open the page does not scroll (html.srch-lock): search.js pads the page where its scrollbar was, so the
+   header does not move, and the navy background fills that strip beside the header. The dialog is left to right so
+   that its own scrollbar takes the page scrollbar's place; the panel inside has the page's direction. */
+.srch-dialog {
+  position: fixed; inset: var(--srch-top, 0px) 0 0; width: auto; height: auto; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); direction: ltr;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+}
+.srch-dialog::backdrop { background: transparent; }
+.srch-dialog .srch { min-height: 100%; }
+.srch--overlay .srch-head .wrap { padding-block: 2rem 2.25rem; }
+html.srch-lock { overflow: hidden; background: var(--night); }
+@media (prefers-reduced-motion: no-preference) {
+  .srch-dialog[open] { animation: srch-drop 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .srch-dialog.is-closing { animation: srch-lift 0.22s ease-in forwards; }
+}
+@keyframes srch-drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes srch-lift { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
+
 /* 404: the broken network, the code, the message, a search box and quick links, centred. */
 .nf .wrap { max-width: 47.5rem; display: flex; flex-direction: column; align-items: center; padding-block: 4.5rem 6rem; text-align: center; }
 .nf p { text-align: center; }
@@ -170,7 +199,8 @@
 }
 
 @media print {
+  .srch-dialog { display: none !important; }
   .srch-form, .srch-pills, .srch-tips, .nf-search { display: none !important; }
   .srch-head { background: none; color: #000000; }
-  .srch-head h1 { color: #000000; }
+  .srch-head .srch-title { color: #000000; }
 }

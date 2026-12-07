@@ -93,7 +93,7 @@ Records refer to each other by id only, for example in `authors`, `members`, `ad
 - **CSS:** `assets/css/main.css` holds the design tokens, the light and dark themes and the base components. `assets/css/sections/*.css` holds the styles for each section. Hugo joins, minifies and fingerprints them into one stylesheet with subresource integrity.
 - **JavaScript:**
   - `assets/js/site.js` runs the mobile menu, the list filters, BibTeX copying, Persian-aware text matching and the motion. To animate a new block, put `data-reveal` on it in its template, or `data-reveal="stagger"` on a list whose items should appear one by one.
-  - `assets/js/search.js` runs the search page.
+  - `assets/js/search.js` runs search: a panel that the header's search button opens over any page, and the search page for direct links and visitors without JavaScript.
 - **Without JavaScript, or with reduced motion:** every page works without JavaScript. Animation stops for visitors who ask for reduced motion.
 - **No third-party requests:** the font (Vazirmatn) is served from `static/fonts/`.
 

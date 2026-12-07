@@ -1,10 +1,13 @@
 (function () {
   'use strict';
 
-  // Site search. Markup and every string come from layouts/_default/search.html: data-* attributes on [data-srch]
-  // and <template> blocks per result type. Results are built with createElement/textContent only.
+  // Site search. Markup and every string come from layouts/partials/search-panel.html: data-* attributes on
+  // [data-srch] and <template> blocks per result type. Results are built with createElement/textContent only.
+  // The panel is either the search page itself or, on every other page, a <dialog> that the header's search button
+  // opens over the page (data-overlay): there the address bar and the tab title are left alone.
   var root = document.querySelector('[data-srch]');
   if (!root || !window.fetch || !window.history || !window.URLSearchParams) return;
+  var overlay = root.hasAttribute('data-overlay');
 
   var form = root.querySelector('[data-srch-form]');
   var input = root.querySelector('[data-srch-input]');
@@ -269,6 +272,7 @@
 
   // Keep the address bar, the tab title and the language switch in step with the query.
   function remember(q) {
+    if (overlay) return;
     try {
       var params = new URLSearchParams(location.search);
       if (q) params.set('q', q); else params.delete('q');
@@ -325,11 +329,86 @@
     renderGroups();
   });
 
-  var initial = new URLSearchParams(location.search).get('q') || '';
+  // An example chip searches in place instead of loading the search page.
+  root.addEventListener('click', function (e) {
+    var chip = e.target.closest('.srch-example');
+    if (!chip || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    input.value = chip.textContent.trim();
+    clearTimeout(timer);
+    run(input.value);
+    input.focus();
+  });
+
+  if (overlay) openWith(root.closest('[data-srch-dialog]'));
+
+  var initial = overlay ? '' : new URLSearchParams(location.search).get('q') || '';
   if (initial) {
     input.value = initial;
     run(initial);
   } else {
     show('idle');
+  }
+
+  // The overlay: the header's search button opens it as a modal dialog that drops down under the header (or from the
+  // top of the window once the header has scrolled away) and rolls back up on close. Escape, the close button and a
+  // click on the header close it; focus goes back to the button. Without <dialog> support the button stays a link.
+  function openWith(dialog) {
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    var html = document.documentElement;
+    var masthead = document.querySelector('[data-masthead]');
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var closing = false;
+
+    function open() {
+      var menu = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
+      if (menu) menu.click();
+      var top = masthead ? Math.max(0, Math.round(masthead.getBoundingClientRect().bottom)) : 0;
+      dialog.style.setProperty('--srch-top', top + 'px');
+      // Stop the page scrolling, and pad it on the side its scrollbar was on, so the header stays where it is.
+      var gap = window.innerWidth - html.clientWidth;
+      var bar = masthead && masthead.querySelector('.wrap');
+      var x = bar ? bar.getBoundingClientRect().left : 0;
+      html.classList.add('srch-lock');
+      if (gap > 0 && bar) html.style[bar.getBoundingClientRect().left > x ? 'paddingRight' : 'paddingLeft'] = gap + 'px';
+      dialog.showModal();
+      input.focus();
+      input.select();
+      load().catch(function () {});
+    }
+    function done() {
+      if (!closing) return;
+      closing = false;
+      dialog.classList.remove('is-closing');
+      dialog.close();
+    }
+    function close() {
+      if (!dialog.open || closing) return;
+      closing = true;
+      if (still) { done(); return; }
+      dialog.classList.add('is-closing');
+      setTimeout(done, 400);  // in case the animation never runs
+    }
+
+    document.addEventListener('click', function (e) {
+      var button = e.target.closest('[data-srch-open]');
+      if (!button || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (!dialog.open) open();
+    });
+    dialog.addEventListener('animationend', function (e) { if (e.target === dialog) done(); });
+    dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    // Escape in the search box would only clear it: close straight away instead.
+    dialog.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); close(); } });
+    dialog.addEventListener('close', function () {
+      html.classList.remove('srch-lock');
+      html.style.paddingRight = html.style.paddingLeft = '';
+    });
+    dialog.addEventListener('click', function (e) {
+      // The dialog element itself is hit only outside the panel: the header area above it.
+      if (e.target === dialog || e.target.closest('[data-srch-close]')) { close(); return; }
+      var link = e.target.closest('a[href]');
+      if (link && link.pathname === location.pathname && link.hash) close();  // a part of this same page
+    });
   }
 })();

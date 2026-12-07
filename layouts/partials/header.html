@@ -26,7 +26,7 @@
     </nav>
     <div class="tools">
       {{- with site.GetPage "search" }}
-      <a class="tool-btn" href="{{ .RelPermalink }}" aria-label="{{ i18n "searchSite" }}"{{ if eq $here .RelPermalink }} aria-current="page"{{ end }}>{{ partial "icon.html" (dict "name" "search" "size" 18) }}</a>
+      <a class="tool-btn" href="{{ .RelPermalink }}" aria-label="{{ i18n "searchSite" }}"{{ if eq $here .RelPermalink }} aria-current="page"{{ else }} aria-haspopup="dialog" data-srch-open=""{{ end }}>{{ partial "icon.html" (dict "name" "search" "size" 18) }}</a>
       {{- end }}
       <a class="lang-pill" href="{{ $alt.href }}" hreflang="{{ $alt.lang }}" lang="{{ $alt.lang }}">{{ i18n "switchLang" }}</a>
       <button class="tool-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>

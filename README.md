@@ -112,7 +112,7 @@ The schemas in `schemas/` define every field. The checker validates the content 
 
 ```text
 content/        Markdown pages, one folder per language
-data/           Records: people, areas, projects, events, publications, courses, resources
+data/           Records: people, areas, projects, events, publications, courses, resources; site.yaml
 layouts/        Templates; shared pieces in layouts/partials/
 assets/         CSS and JavaScript, processed by Hugo
 static/         Files served as they are: font, favicon, photos, CVs, papers
@@ -121,8 +121,9 @@ schemas/        JSON Schema for every data file
 scripts/        Content checker; profile form converter
 intake/         Profile form: questions and the Google Apps Script
 tests/          Checker tests and the kitchen-sink build
-docs/           Content guide; profile form setup
-.github/        CI and deployment workflows
+docs/           Content guide; profile form and admin editor setup
+.github/        CI, deployment, profile form and admin editor workflows
+.pages.yml      The admin editor (Pages CMS): sections, fields and labels
 ```
 
 ## Deployment
@@ -146,7 +147,15 @@ Before launch, replace the sample data and set `demo = false`. From then on, the
 
 ## Editing content
 
-Members update their own profile through the [profile form](docs/profile-form.md): each answer becomes a pull request to review. The [content guide](docs/content.md) covers every record type, its fields and the conventions to follow. In short:
+There are three ways in, and each one ends in a pull request that CI checks:
+
+| Who | How | Guide |
+| --- | --- | --- |
+| Members | A Google Form for their own profile | [Profile form](docs/profile-form.md) |
+| The site's admin | A web editor ([Pages CMS](https://pagescms.org)) for pages, publications, people, projects, research areas and the group's details | [Admin editor](docs/admin-editor.md) |
+| Developers | The files in `data/` and `content/` | [Content guide](docs/content.md) |
+
+For developers, in short:
 
 - Add a person, project, research area or event as a new file in `data/<collection>/`.
 - Add a paper, course or resource as a list item in its `data/*.yaml` file.
@@ -158,7 +167,8 @@ To add a field:
 
 1. Use it in a template.
 2. Add it to the schema in `schemas/`. The checker rejects fields that are not in the schema, which is how it catches typos. Reuse a type from `common.schema.json#/$defs/`: `x-ref` marks an id that must exist, and `x-file` marks a file that must be in `static/`.
-3. Set it in a kitchen-sink record and assert it in `tests/test_kitchen_sink.py`.
-4. Document it in the [content guide](docs/content.md).
+3. Add it to the admin editor in `.pages.yml`, with a Persian label. `tests/test_pages_cms.py` fails until the editor and the schema agree.
+4. Set it in a kitchen-sink record and assert it in `tests/test_kitchen_sink.py`.
+5. Document it in the [content guide](docs/content.md).
 
 The kitchen-sink records in `tests/kitchen-sink/` set every optional field. A template that breaks on a field the sample data never uses therefore fails in the tests, not on the first real profile. These records are never part of the site.

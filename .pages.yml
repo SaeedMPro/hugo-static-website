@@ -1,0 +1,447 @@
+# Pages CMS: the admin's web editor for the site's content (https://pagescms.org). It edits the same files as a
+# developer would; each save is a commit on the branch picked in the editor, which must be `content`:
+# .github/workflows/content-pr.yml turns that branch into one pull request. Admin guide: docs/admin-editor.md.
+#
+# Field names, required fields and choices mirror schemas/*.schema.json; tests/test_pages_cms.py fails when they drift.
+# When adding a field to a schema, add it here too. Labels and help text are in Persian, the admin's language.
+
+settings:
+  content:
+    merge: true  # keep keys this file does not describe, instead of deleting them on save
+  commit:
+    templates:
+      create: "content: add {filename} (via Pages CMS)"
+      update: "content: update {filename} (via Pages CMS)"
+      delete: "content: delete {filename} (via Pages CMS)"
+      rename: "content: rename {oldFilename} to {newFilename} (via Pages CMS)"
+
+media:
+  - name: photos
+    label: عکس‌ها
+    input: static/people
+    output: /people
+    extensions: [jpg, jpeg, png, webp]
+  - name: cv
+    label: رزومه‌ها
+    input: static/cv
+    output: /cv
+    extensions: [pdf]
+  - name: images
+    label: تصویرهای پروژه
+    input: static/projects
+    output: /projects
+    extensions: [jpg, jpeg, png, webp, svg]
+
+components:
+  # Reused field definitions.
+  year:
+    type: string
+    pattern:
+      regex: "^([0-9]{4})?$"
+      message: "سال چهاررقمی با رقم‌های لاتین، مثلاً 1403"
+  link:
+    type: string
+    pattern:
+      regex: "^(https?://\\S+)?$"
+      message: "نشانی کامل با http:// یا https://"
+  ids:
+    type: string
+    list: true
+    pattern:
+      regex: "^[a-z][a-z0-9-]*$"
+      message: "شناسه با حروف کوچک انگلیسی، رقم و خط تیره"
+  entry:
+    type: object
+    list: true
+    fields:
+      - { name: when_fa, label: "زمان (فارسی)", type: string }
+      - { name: when_en, label: "زمان (انگلیسی)", type: string }
+      - { name: what_fa, label: "عنوان (فارسی)", type: string }
+      - { name: what_en, label: "عنوان (انگلیسی)", type: string }
+      - { name: where_fa, label: "محل (فارسی)", type: string }
+      - { name: where_en, label: "محل (انگلیسی)", type: string }
+
+content:
+  # ---------------------------------------------------------------------------------------------------------------
+  - name: pages
+    label: صفحه‌ها
+    type: group
+    items:
+      - name: home_fa
+        label: صفحهٔ اصلی (فارسی)
+        type: file
+        path: content/fa/_index.md
+        format: yaml-frontmatter
+        fields: &home
+          - { name: title, label: عنوان صفحه, type: string, required: true }
+          - { name: description, label: توضیح کوتاه, type: text, description: "در پایین صفحه و در نتایج موتورهای جستجو نشان داده می‌شود." }
+          - { name: place, label: خط بالای عنوان, type: string, description: "مثلاً «گروه مهندسی کامپیوتر · دانشکده فنی و مهندسی · همدان»" }
+          - { name: hero_title, label: عنوان بزرگ, type: string }
+          - { name: hero_lead, label: متن زیر عنوان, type: text }
+          - { name: about_title, label: عنوان بخش «دربارهٔ گروه», type: string }
+          - { name: about_text, label: متن بخش «دربارهٔ گروه», type: text }
+          - { name: join_text, label: متن بخش «پیوستن», type: text }
+      - name: home_en
+        label: صفحهٔ اصلی (انگلیسی)
+        type: file
+        path: content/en/_index.md
+        format: yaml-frontmatter
+        fields: *home
+
+      - name: about_fa
+        label: دربارهٔ گروه (فارسی)
+        type: file
+        path: content/fa/about.md
+        format: yaml-frontmatter
+        fields: &about
+          - { name: title, label: عنوان, type: string, required: true }
+          - { name: translationKey, type: string, hidden: true }
+          - { name: layout, type: string, hidden: true, default: about, required: true }
+          - { name: lead, label: متن زیر عنوان, type: text }
+          - name: facts
+            label: واقعیت‌ها
+            description: "ردیف‌های کنار معرفی. «از سایت» مقدار را خودکار پر می‌کند؛ «مقدار» بعد از آن می‌آید."
+            type: object
+            list: true
+            fields:
+              - { name: label, label: برچسب, type: string, required: true }
+              - name: from
+                label: از سایت
+                type: select
+                options:
+                  values:
+                    - { value: department, label: گروه آموزشی }
+                    - { value: faculty, label: دانشکده }
+                    - { value: faculty_count, label: تعداد اعضای هیئت علمی }
+                    - { value: areas_count, label: تعداد حوزه‌های پژوهشی }
+              - { name: value, label: مقدار, type: string }
+          - name: labs
+            label: آزمایشگاه‌ها و بسترها
+            type: object
+            list: true
+            fields:
+              - { name: title, label: نام, type: string, required: true }
+              - { name: text, label: توضیح, type: text }
+              - { name: short, label: توضیح یک‌خطی (صفحهٔ اصلی), type: string }
+              - { name: remote, label: استفاده از راه دور, type: boolean }
+              - { name: url, label: وب‌سایت, component: link }
+              - { name: tools, label: ابزارها, type: string, list: true }
+          - name: body
+            label: متن معرفی
+            type: rich-text
+            options: { preserve: [hugo-shortcodes] }
+      - name: about_en
+        label: دربارهٔ گروه (انگلیسی)
+        type: file
+        path: content/en/about.md
+        format: yaml-frontmatter
+        fields: *about
+
+      - name: join_fa
+        label: پیوستن به گروه (فارسی)
+        type: file
+        path: content/fa/join.md
+        format: yaml-frontmatter
+        fields: &join
+          - { name: title, label: عنوان, type: string, required: true }
+          - { name: translationKey, type: string, hidden: true }
+          - { name: layout, type: string, hidden: true, default: join, required: true }
+          - { name: lead, label: متن زیر عنوان, type: text }
+          - { name: requirements, label: شرایط, type: string, list: true }
+          - name: topics
+            label: موضوعات آزاد
+            type: object
+            list: true
+            fields:
+              - { name: title, label: موضوع, type: string, required: true }
+              - { name: areas, label: "حوزه‌ها (شناسه، مثلاً sdn)", component: ids }
+              - { name: project, label: "پروژه (شناسه)", type: string }
+          - name: faq
+            label: پرسش‌های پرتکرار
+            type: object
+            list: true
+            fields:
+              - { name: q, label: پرسش, type: string, required: true }
+              - { name: a, label: پاسخ, type: text, required: true }
+          - { name: apply, label: متن «نحوهٔ درخواست», type: text }
+      - name: join_en
+        label: پیوستن به گروه (انگلیسی)
+        type: file
+        path: content/en/join.md
+        format: yaml-frontmatter
+        fields: *join
+
+      - name: contact_fa
+        label: تماس (فارسی)
+        type: file
+        path: content/fa/contact.md
+        format: yaml-frontmatter
+        fields: &contact
+          - { name: title, label: عنوان, type: string, required: true }
+          - { name: translationKey, type: string, hidden: true }
+          - { name: layout, type: string, hidden: true, default: contact, required: true }
+          - { name: lead, label: متن زیر عنوان, type: text }
+          - { name: office_hours, label: ساعت حضور, type: string, description: "در صفحه‌های «تماس» و «دربارهٔ گروه» نشان داده می‌شود." }
+          - { name: directions, label: راهنمای رسیدن, type: text }
+      - name: contact_en
+        label: تماس (انگلیسی)
+        type: file
+        path: content/en/contact.md
+        format: yaml-frontmatter
+        fields: *contact
+
+      - name: intro_people_fa
+        label: "معرفی صفحهٔ اعضا (فارسی)"
+        type: file
+        path: content/fa/people/_index.md
+        format: yaml-frontmatter
+        fields: &intro
+          - { name: title, label: عنوان, type: string, required: true }
+          - { name: lead, label: متن زیر عنوان, type: text }
+      - { name: intro_people_en, label: "معرفی صفحهٔ اعضا (انگلیسی)", type: file, path: content/en/people/_index.md, format: yaml-frontmatter, fields: *intro }
+      - { name: intro_research_fa, label: "معرفی صفحهٔ پژوهش (فارسی)", type: file, path: content/fa/research/_index.md, format: yaml-frontmatter, fields: *intro }
+      - { name: intro_research_en, label: "معرفی صفحهٔ پژوهش (انگلیسی)", type: file, path: content/en/research/_index.md, format: yaml-frontmatter, fields: *intro }
+      - { name: intro_projects_fa, label: "معرفی صفحهٔ پروژه‌ها (فارسی)", type: file, path: content/fa/projects/_index.md, format: yaml-frontmatter, fields: *intro }
+      - { name: intro_projects_en, label: "معرفی صفحهٔ پروژه‌ها (انگلیسی)", type: file, path: content/en/projects/_index.md, format: yaml-frontmatter, fields: *intro }
+      - { name: intro_publications_fa, label: "معرفی صفحهٔ انتشارات (فارسی)", type: file, path: content/fa/publications/_index.md, format: yaml-frontmatter, fields: *intro }
+      - { name: intro_publications_en, label: "معرفی صفحهٔ انتشارات (انگلیسی)", type: file, path: content/en/publications/_index.md, format: yaml-frontmatter, fields: *intro }
+
+  # ---------------------------------------------------------------------------------------------------------------
+  - name: site
+    label: تنظیمات سایت
+    type: file
+    path: data/site.yaml
+    fields:
+      - { name: group_fa, label: "نام گروه (فارسی)", type: string, required: true }
+      - { name: group_en, label: "نام گروه (انگلیسی)", type: string, required: true }
+      - { name: university_fa, label: "دانشگاه (فارسی)", type: string, required: true }
+      - { name: university_en, label: "دانشگاه (انگلیسی)", type: string, required: true }
+      - { name: department_fa, label: "گروه آموزشی (فارسی)", type: string }
+      - { name: department_en, label: "گروه آموزشی (انگلیسی)", type: string }
+      - { name: faculty_fa, label: "دانشکده (فارسی)", type: string }
+      - { name: faculty_en, label: "دانشکده (انگلیسی)", type: string }
+      - { name: address_fa, label: "نشانی (فارسی)", type: text }
+      - { name: address_en, label: "نشانی (انگلیسی)", type: text }
+      - { name: email, label: ایمیل گروه, type: string }
+      - { name: phone, label: تلفن, type: string, description: "خالی بماند تا نشان داده نشود." }
+      - { name: map, label: پیوند نقشه, component: link }
+
+  # ---------------------------------------------------------------------------------------------------------------
+  - name: people
+    label: اعضا
+    type: collection
+    path: data/people
+    filename: "{primary}.yaml"
+    view:
+      fields: [name_fa, role, status]
+      primary: name_en
+    fields:
+      - { name: name_fa, label: "نام (فارسی)", type: string, required: true }
+      - { name: name_en, label: "نام (انگلیسی)", type: string, required: true, description: "نام فایل و نشانی صفحه از این ساخته می‌شود." }
+      - name: role
+        label: نقش
+        type: select
+        required: true
+        options:
+          values:
+            - { value: faculty, label: عضو هیئت علمی }
+            - { value: postdoc, label: پژوهشگر پسادکتری }
+            - { value: phd, label: دانشجوی دکتری }
+            - { value: msc, label: دانشجوی کارشناسی ارشد }
+            - { value: bsc, label: دانشجوی کارشناسی }
+            - { value: staff, label: کارمند }
+      - name: status
+        label: وضعیت
+        type: select
+        options:
+          values:
+            - { value: current, label: عضو فعلی }
+            - { value: alumni, label: دانش‌آموخته }
+      - { name: weight, label: ترتیب, type: number, description: "عدد کوچک‌تر بالاتر نشان داده می‌شود." }
+      - { name: photo, label: عکس, type: image, options: { media: photos } }
+      - { name: title_fa, label: "عنوان (فارسی)", type: string, description: "مثلاً «دانشیار»" }
+      - { name: title_en, label: "عنوان (انگلیسی)", type: string }
+      - { name: areas, label: "حوزه‌های پژوهشی (شناسه، مثلاً sdn)", component: ids }
+      - { name: advisors, label: "استاد راهنما (شناسهٔ عضو، مثلاً kaviani)", component: ids }
+      - { name: interests_fa, label: "علاقه‌مندی‌ها (فارسی)", type: string, list: true }
+      - { name: interests_en, label: "علاقه‌مندی‌ها (انگلیسی)", type: string, list: true }
+      - { name: bio_fa, label: "معرفی (فارسی)", type: text }
+      - { name: bio_en, label: "معرفی (انگلیسی)", type: text }
+      - { name: email, label: ایمیل, type: string }
+      - { name: phone, label: تلفن, type: string }
+      - { name: office_fa, label: "دفتر (فارسی)", type: string }
+      - { name: office_en, label: "دفتر (انگلیسی)", type: string }
+      - { name: website, label: وب‌سایت, component: link }
+      - { name: scholar, label: Google Scholar, component: link }
+      - { name: orcid, label: ORCID, type: string, pattern: { regex: "^([0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X])?$", message: "مثلاً 0000-0002-1825-0097" } }
+      - { name: github, label: GitHub, component: link }
+      - { name: cv_fa, label: "رزومهٔ فارسی (PDF)", type: file, options: { media: cv } }
+      - { name: cv_en, label: "رزومهٔ انگلیسی (PDF)", type: file, options: { media: cv } }
+      - { name: cv, label: "رزومهٔ قدیمی (یک فایل)", type: file, options: { media: cv }, hidden: true }
+      - { name: cv_updated_fa, label: "تاریخ به‌روزرسانی رزومه (فارسی)", type: string }
+      - { name: cv_updated_en, label: "تاریخ به‌روزرسانی رزومه (انگلیسی)", type: string }
+      - { name: start_year, label: "سال شروع (شمسی)", component: year }
+      - { name: start_year_en, label: "سال شروع (میلادی)", component: year }
+      - { name: end_year, label: "سال پایان (شمسی)", component: year }
+      - { name: end_year_en, label: "سال پایان (میلادی)", component: year }
+      - { name: thesis_fa, label: "عنوان پایان‌نامه (فارسی)", type: string }
+      - { name: thesis_en, label: "عنوان پایان‌نامه (انگلیسی)", type: string }
+      - { name: position_fa, label: "جایگاه فعلی (فارسی)", type: string, description: "برای دانش‌آموختگان" }
+      - { name: position_en, label: "جایگاه فعلی (انگلیسی)", type: string }
+      - { name: education, label: تحصیلات, component: entry }
+      - { name: positions, label: سوابق کاری, component: entry }
+      - name: books
+        label: کتاب‌ها
+        type: object
+        list: true
+        fields:
+          - { name: title_fa, label: "عنوان (فارسی)", type: string, required: true }
+          - { name: title_en, label: "عنوان (انگلیسی)", type: string, required: true }
+          - { name: kind_fa, label: "نوع (فارسی)", type: string, description: "مثلاً «تألیف» یا «ترجمه»" }
+          - { name: kind_en, label: "نوع (انگلیسی)", type: string }
+          - { name: publisher_fa, label: "ناشر (فارسی)", type: string }
+          - { name: publisher_en, label: "ناشر (انگلیسی)", type: string }
+          - { name: year, label: سال, component: year }
+          - { name: url, label: پیوند, component: link }
+          - { name: cover, label: تصویر جلد, type: image, options: { media: photos } }
+      - name: awards
+        label: افتخارات و جوایز
+        type: object
+        list: true
+        fields:
+          - { name: when, label: سال, component: year }
+          - { name: text_fa, label: "شرح (فارسی)", type: string }
+          - { name: text_en, label: "شرح (انگلیسی)", type: string }
+      - name: skills
+        label: مهارت‌ها
+        type: object
+        list: true
+        fields:
+          - { name: label_fa, label: "دسته (فارسی)", type: string }
+          - { name: label_en, label: "دسته (انگلیسی)", type: string }
+          - { name: items_fa, label: "موارد (فارسی)", type: string, list: true }
+          - { name: items_en, label: "موارد (انگلیسی)", type: string, list: true }
+
+  # ---------------------------------------------------------------------------------------------------------------
+  - name: publications
+    label: انتشارات
+    type: file
+    path: data/publications.yaml
+    list: true
+    fields:
+      - { name: id, label: شناسه, type: string, required: true, pattern: { regex: "^[a-z][a-z0-9-]*$", message: "مثلاً karimi2026edge: حروف کوچک انگلیسی و رقم" }, description: "یکتا. معمولاً نام خانوادگی نویسندهٔ اول + سال + یک واژه." }
+      - { name: title, label: عنوان مقاله, type: string, required: true }
+      - name: authors
+        label: نویسندگان
+        type: string
+        list: true
+        required: true
+        description: "برای اعضای گروه شناسه (مثلاً kaviani)، برای دیگران نام کامل (مثلاً «A. Smith»)، به ترتیب مقاله."
+      - { name: year, label: "سال (میلادی)", type: number, required: true, options: { min: 1900, max: 2100 } }
+      - name: type
+        label: نوع
+        type: select
+        required: true
+        options:
+          values:
+            - { value: journal, label: مقالهٔ مجله }
+            - { value: conference, label: مقالهٔ کنفرانس }
+            - { value: thesis, label: پایان‌نامه }
+            - { value: preprint, label: پیش‌انتشار }
+      - { name: venue, label: "مجله یا کنفرانس", type: string }
+      - { name: doi, label: DOI, type: string, pattern: { regex: "^(10\\.\\S+)?$", message: "مثلاً 10.1109/ACCESS.2024.1234567" } }
+      - { name: url, label: "پیوند (اگر DOI ندارد)", component: link }
+      - { name: areas, label: "حوزه‌ها (شناسه)", component: ids }
+      - name: lang
+        label: زبان مقاله
+        type: select
+        options:
+          values:
+            - { value: en, label: انگلیسی }
+            - { value: fa, label: فارسی }
+      - name: degree
+        label: "مقطع (فقط پایان‌نامه)"
+        type: select
+        options:
+          values:
+            - { value: phd, label: دکتری }
+            - { value: msc, label: کارشناسی ارشد }
+      - { name: school, label: "دانشگاه (فقط پایان‌نامه)", type: string }
+      - { name: pdf, label: PDF, type: string, description: "مسیر فایل در static، مثلاً papers/karimi2026edge.pdf" }
+      - { name: code, label: کد, component: link }
+      - { name: slides, label: اسلایدها, type: string }
+
+  # ---------------------------------------------------------------------------------------------------------------
+  - name: projects
+    label: پروژه‌ها
+    type: collection
+    path: data/projects
+    filename: "{primary}.yaml"
+    view:
+      fields: [title_fa, status]
+      primary: title_en
+    fields:
+      - { name: title_fa, label: "عنوان (فارسی)", type: string, required: true }
+      - { name: title_en, label: "عنوان (انگلیسی)", type: string, required: true }
+      - name: status
+        label: وضعیت
+        type: select
+        options:
+          values:
+            - { value: active, label: در جریان }
+            - { value: done, label: پایان‌یافته }
+      - { name: weight, label: ترتیب, type: number }
+      - { name: summary_fa, label: "خلاصه (فارسی)", type: text }
+      - { name: summary_en, label: "خلاصه (انگلیسی)", type: text }
+      - { name: body_fa, label: "شرح کامل (فارسی)", type: text }
+      - { name: body_en, label: "شرح کامل (انگلیسی)", type: text }
+      - { name: image, label: تصویر, type: image, options: { media: images } }
+      - { name: areas, label: "حوزه‌ها (شناسه)", component: ids }
+      - { name: members, label: "اعضا (شناسه)", component: ids }
+      - { name: publications, label: "انتشارات (شناسه)", component: ids }
+      - { name: tools, label: ابزارها, type: string, list: true }
+      - { name: code, label: کد, component: link }
+      - { name: funding_fa, label: "حمایت مالی (فارسی)", type: string }
+      - { name: funding_en, label: "حمایت مالی (انگلیسی)", type: string }
+      - { name: start_year, label: "سال شروع (شمسی)", component: year }
+      - { name: start_year_en, label: "سال شروع (میلادی)", component: year }
+      - { name: end_year, label: "سال پایان (شمسی)", component: year }
+      - { name: end_year_en, label: "سال پایان (میلادی)", component: year }
+
+  # ---------------------------------------------------------------------------------------------------------------
+  - name: areas
+    label: حوزه‌های پژوهشی
+    type: collection
+    path: data/areas
+    filename: "{primary}.yaml"
+    view:
+      fields: [title_fa]
+      primary: short_en
+    fields:
+      - { name: title_fa, label: "عنوان (فارسی)", type: string, required: true }
+      - { name: title_en, label: "عنوان (انگلیسی)", type: string, required: true }
+      - { name: short_fa, label: "نام کوتاه (فارسی)", type: string }
+      - { name: short_en, label: "نام کوتاه (انگلیسی)", type: string, description: "نام فایل و نشانی صفحه از این ساخته می‌شود." }
+      - { name: weight, label: ترتیب, type: number }
+      - name: icon
+        label: نماد
+        type: select
+        options:
+          values:
+            - { value: sdn, label: شبکهٔ نرم‌افزارمحور }
+            - { value: iot, label: اینترنت اشیا }
+            - { value: sec, label: امنیت }
+            - { value: te, label: مهندسی ترافیک }
+      - { name: summary_fa, label: "خلاصه (فارسی)", type: text }
+      - { name: summary_en, label: "خلاصه (انگلیسی)", type: text }
+      - { name: topics_fa, label: "موضوعات (فارسی)", type: string, list: true }
+      - { name: topics_en, label: "موضوعات (انگلیسی)", type: string, list: true }
+      - { name: body_fa, label: "شرح کامل (فارسی)", type: text }
+      - { name: body_en, label: "شرح کامل (انگلیسی)", type: text }
+      - name: tools
+        label: ابزارها
+        type: object
+        list: true
+        fields:
+          - { name: name, label: نام, type: string, required: true }
+          - { name: url, label: وب‌سایت, component: link }

@@ -1,0 +1,98 @@
+name: Admin editor
+
+# The admin editor (Pages CMS, configured in .pages.yml) commits each save to the branch `content`. This workflow
+# collects that branch into one pull request for review and, after a merge, brings `content` level with the default
+# branch again so the next edits start from the live site. Pushes and the pull request use INTAKE_TOKEN, not
+# GITHUB_TOKEN, so that ci.yml runs on them. Setup: docs/admin-editor.md.
+
+on:
+  push:
+    branches: [content, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-editor
+  cancel-in-progress: false
+
+env:
+  BASE: ${{ github.event.repository.default_branch }}
+  TZ: Asia/Tehran
+
+jobs:
+  pull-request:
+    if: github.ref_name == 'content'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.INTAKE_TOKEN }}
+        run: |
+          git fetch --quiet origin "$BASE"
+          if git diff --quiet "origin/$BASE" HEAD; then
+            echo "::notice::content has no changes that $BASE does not have: no pull request needed."
+            exit 0
+          fi
+          {
+            echo "Changes saved in the admin editor. Nothing is live until this pull request is merged; later saves are added to it."
+            echo
+            echo "**Files changed**"
+            echo
+            git diff --name-only "origin/$BASE...HEAD" | sed 's/.*/- `&`/'
+            echo
+            echo "**Saves**"
+            echo
+            git log --reverse --format='- %s · %an · %ad' --date=format:'%d/%m/%Y %H:%M' "origin/$BASE..HEAD"
+            echo
+            echo "---"
+            echo "Made by the admin editor workflow. Review the diff and the checks, then merge."
+          } > "$RUNNER_TEMP/body.md"
+          gh label create content --color c5def5 --description "From the admin editor" --force
+          number=$(gh pr list --head content --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md" --add-label content
+          else
+            gh pr create --base "$BASE" --head content --title "Site content updates" --body-file "$RUNNER_TEMP/body.md" --label content
+          fi
+
+  level-content:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.INTAKE_TOKEN }}
+      - name: Bring content level with the default branch
+        run: |
+          if ! git ls-remote --exit-code --heads origin content >/dev/null; then
+            echo "::notice::There is no content branch yet: nothing to do."
+            exit 0
+          fi
+          git fetch --quiet origin content
+          lease="--force-with-lease=content:$(git rev-parse origin/content)"
+          if git merge-base --is-ancestor origin/content HEAD; then
+            git push origin HEAD:content  # a fast-forward: every save on content is merged
+            exit 0
+          fi
+          if git diff --quiet origin/content HEAD; then
+            git push "$lease" origin HEAD:content  # merged by squash or rebase: same files, other commits
+            exit 0
+          fi
+          # Saves made after the pull request was merged, or a merge with other changes: merge the default branch in.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --quiet -B content origin/content
+          if git merge --no-edit "origin/$BASE"; then
+            git push origin content
+          else
+            git merge --abort
+            echo "::error::content and $BASE change the same lines. Resolve the conflict in the open 'Site content updates' pull request."
+            exit 1
+          fi

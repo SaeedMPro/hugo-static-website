@@ -16,8 +16,11 @@
     {{ partial "home-pulses.html" . }}
   </div>
   <div class="wrap home-head__main">
+    {{- /* The place line: the home page's place param (set in the admin editor), else department · faculty · city. */}}
     {{- $place := slice }}
-    {{- range slice site.Params.department (i18n "home_faculty") (i18n "home_city") }}{{ with . }}{{ $place = $place | append . }}{{ end }}{{ end }}
+    {{- with .Params.place }}{{ $place = slice . }}{{ else }}
+    {{- range slice (partial "site-param.html" "department") (i18n "home_faculty") (i18n "home_city") }}{{ with . }}{{ $place = $place | append . }}{{ end }}{{ end }}
+    {{- end }}
     {{- with $place }}
     <p class="home-head__place">{{ delimit . " · " }}</p>
     {{- end }}
@@ -53,7 +56,7 @@
   <div class="wrap home-about__grid">
     <div class="home-about__text" data-reveal>
       <p class="home-kicker">{{ i18n "home_aboutLink" }}</p>
-      <h2 id="home-about-title">{{ i18n "home_aboutTitle" (dict "University" site.Params.university) }}</h2>
+      <h2 id="home-about-title">{{ .Params.about_title | default (i18n "home_aboutTitle" (dict "University" (partial "site-param.html" "university"))) }}</h2>
       <p class="home-about__lead">{{ .Params.about_text | default (i18n "home_aboutText") }}</p>
       {{- with $facts }}
       <dl class="home-facts" data-reveal="stagger">
@@ -251,7 +254,7 @@
   <div class="wrap home-join__grid">
     <div class="home-join__text" data-reveal>
       <h2 id="home-join">{{ .Title }}</h2>
-      <p>{{ i18n "ctaJoinText" }}</p>
+      <p>{{ $.Params.join_text | default (i18n "ctaJoinText") }}</p>
       <a class="btn home-join__btn" href="{{ .RelPermalink }}">{{ i18n "home_joinButton" }}{{ partial "icon.html" (dict "name" "arrow" "size" 18) }}</a>
     </div>
     {{- with .Params.requirements }}

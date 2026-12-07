@@ -1,5 +1,5 @@
 {{ define "head" }}
-{{- $ld := dict "@context" "https://schema.org" "@type" "ResearchProject" "name" .Title "url" .Permalink "parentOrganization" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" site.Params.group) "url" site.Home.Permalink) -}}
+{{- $ld := dict "@context" "https://schema.org" "@type" "ResearchProject" "name" .Title "url" .Permalink "parentOrganization" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" (partial "site-param.html" "group")) "url" site.Home.Permalink) -}}
 {{- with partial "loc.html" (dict "m" .Params "k" "summary") }}{{ $ld = merge $ld (dict "description" .) }}{{ end -}}
 {{- $members := slice -}}
 {{- range .Params.members }}{{ with site.GetPage (printf "/people/%s" .) }}{{ $members = $members | append (dict "@type" "Person" "name" .Title "url" .Permalink) }}{{ end }}{{ end -}}

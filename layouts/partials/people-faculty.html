@@ -10,8 +10,8 @@
 
 {{- /* Affiliation line from the site params: department, faculty (which names the university). */ -}}
 {{- $affil := slice -}}
-{{- with site.Params.department }}{{ $affil = $affil | append . }}{{ end -}}
-{{- with site.Params.faculty | default site.Params.university }}{{ $affil = $affil | append . }}{{ end -}}
+{{- with (partial "site-param.html" "department") }}{{ $affil = $affil | append . }}{{ end -}}
+{{- with (partial "site-param.html" "faculty") | default (partial "site-param.html" "university") }}{{ $affil = $affil | append . }}{{ end -}}
 
 {{- /* Sections, each computed first so that the nav lists only those with data. */ -}}
 {{- $education := partial "people-entries.html" .Params.education -}}

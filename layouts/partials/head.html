@@ -13,7 +13,7 @@
 {{- end -}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }} — {{ site.Params.group }}{{ else if eq .Kind "404" }}{{ i18n "pages_notFoundTitle" }} | {{ site.Title }}{{ else }}{{ $title }} | {{ site.Title }}{{ end }}</title>
+<title>{{ if .IsHome }}{{ site.Title }} — {{ (partial "site-param.html" "group") }}{{ else if eq .Kind "404" }}{{ i18n "pages_notFoundTitle" }} | {{ site.Title }}{{ else }}{{ $title }} | {{ site.Title }}{{ end }}</title>
 <meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ $url }}">
 {{- if eq $pageNo 1 }}
@@ -28,7 +28,7 @@
 <meta name="theme-color" content="#0d151c" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
 <meta property="og:site_name" content="{{ site.Title }}">
-<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }} — {{ site.Params.group }}{{ else if eq .Kind "404" }}{{ i18n "pages_notFoundTitle" }}{{ else }}{{ $title }}{{ end }}">
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }} — {{ (partial "site-param.html" "group") }}{{ else if eq .Kind "404" }}{{ i18n "pages_notFoundTitle" }}{{ else }}{{ $title }}{{ end }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:url" content="{{ $url }}">
 <meta property="og:locale" content="{{ cond (eq site.Language.Lang "fa") "fa_IR" "en_GB" }}">
@@ -44,5 +44,5 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 <script>document.documentElement.classList.add('js')</script>
 {{- if .IsHome }}
-<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "ResearchOrganization" "name" (printf "MCTN — %s" site.Params.group) "url" site.Home.Permalink "email" site.Params.email "address" site.Params.address "parentOrganization" (dict "@type" "CollegeOrUniversity" "name" site.Params.university) | jsonify | safeJS }}</script>
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "ResearchOrganization" "name" (printf "MCTN — %s" (partial "site-param.html" "group")) "url" site.Home.Permalink "email" (partial "site-param.html" "email") "address" (partial "site-param.html" "address") "parentOrganization" (dict "@type" "CollegeOrUniversity" "name" (partial "site-param.html" "university")) | jsonify | safeJS }}</script>
 {{- end }}

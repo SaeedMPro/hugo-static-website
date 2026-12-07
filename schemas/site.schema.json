@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The group's details (data/site.yaml)",
+  "type": "object",
+  "required": ["group_fa", "group_en", "university_fa", "university_en"],
+  "additionalProperties": false,
+  "properties": {
+    "group_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+    "group_en": {"$ref": "common.schema.json#/$defs/required_text"},
+    "university_fa": {"$ref": "common.schema.json#/$defs/required_text"},
+    "university_en": {"$ref": "common.schema.json#/$defs/required_text"},
+    "department_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "department_en": {"$ref": "common.schema.json#/$defs/text"},
+    "faculty_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "faculty_en": {"$ref": "common.schema.json#/$defs/text"},
+    "address_fa": {"$ref": "common.schema.json#/$defs/text"},
+    "address_en": {"$ref": "common.schema.json#/$defs/text"},
+    "email": {"$ref": "common.schema.json#/$defs/email"},
+    "phone": {"$ref": "common.schema.json#/$defs/text"},
+    "map": {"$ref": "common.schema.json#/$defs/url"}
+  }
+}

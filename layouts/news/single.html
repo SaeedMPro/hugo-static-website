@@ -1,7 +1,7 @@
 {{ define "head" }}
 {{- $ld := dict "@context" "https://schema.org" "@type" "NewsArticle" "headline" .Title "datePublished" (.Date.Format "2006-01-02") "inLanguage" site.Language.Lang "url" .Permalink -}}
 {{- with .Params.summary | default (.Summary | plainify) }}{{ $ld = merge $ld (dict "description" .) }}{{ end -}}
-{{- $ld = merge $ld (dict "publisher" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" site.Params.group) "url" site.Home.Permalink)) }}
+{{- $ld = merge $ld (dict "publisher" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" (partial "site-param.html" "group")) "url" site.Home.Permalink)) }}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{ end }}
 

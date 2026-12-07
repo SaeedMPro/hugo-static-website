@@ -4,8 +4,8 @@
 {{- $times := findRE `\d{1,2}:\d{2}` (printf "%v" (.Params.time | default "")) -}}
 {{- range $i, $t := first 2 $times }}{{ if eq (len $t) 4 }}{{ $t = printf "0%s" $t }}{{ end }}{{ $ld = merge $ld (dict (cond (eq $i 0) "startDate" "endDate") (printf "%sT%s:00+03:30" ($.Date.Format "2006-01-02") $t)) }}{{ end -}}
 {{- with partial "loc.html" (dict "m" .Params "k" "summary") }}{{ $ld = merge $ld (dict "description" .) }}{{ end -}}
-{{- with $place }}{{ $ld = merge $ld (dict "location" (dict "@type" "Place" "name" . "address" site.Params.address)) }}{{ end -}}
-{{- $ld = merge $ld (dict "organizer" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" site.Params.group) "url" site.Home.Permalink)) }}
+{{- with $place }}{{ $ld = merge $ld (dict "location" (dict "@type" "Place" "name" . "address" (partial "site-param.html" "address"))) }}{{ end -}}
+{{- $ld = merge $ld (dict "organizer" (dict "@type" "ResearchOrganization" "name" (printf "MCTN — %s" (partial "site-param.html" "group")) "url" site.Home.Permalink)) }}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{ end }}
 

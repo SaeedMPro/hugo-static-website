@@ -1,6 +1,6 @@
 # Content guide
 
-How to add and change content on the MCTN site. For how the site is built, see the [README](../README.md).
+How to add and change content on the MCTN site. For how the site is built, see the [README](../README.md). The site's admin can make most of these changes in the [admin editor](admin-editor.md) instead, and members through the [profile form](profile-form.md).
 
 ## Conventions
 
@@ -8,7 +8,7 @@ How to add and change content on the MCTN site. For how the site is built, see t
 - **Optional means empty.** A heading, button or link appears only when its field has a value. Leave a field empty or delete it. Never type a placeholder such as `[Phone]`.
 - **Ids connect records.** A person's, project's, area's or event's id is its file name (`kaviani.yaml` → `kaviani`). A paper's id is its `id` field. Use ids, never names or URLs, in `authors`, `members`, `advisors`, `areas`, `publications`, `speaker` and `instructors`.
 - **Before deleting a record, search the repository for its id** and remove every reference.
-- **File paths have no leading slash** and point under `static/`: `photo: "people/karimi.jpg"` means `static/people/karimi.jpg`. This applies to `photo`, `cover`, `cv`, `cv_fa`, `cv_en`, `pdf` and `slides`.
+- **File paths** point under `static/`: `photo: "people/karimi.jpg"` means `static/people/karimi.jpg`. A leading slash, as the admin editor writes it (`/people/karimi.jpg`), means the same. This applies to `photo`, `cover`, `cv`, `cv_fa`, `cv_en`, `pdf` and `slides`.
 - **Keep the tone academic:** plain headings, and link text that names the destination.
 
 ### Dates
@@ -230,12 +230,12 @@ The Markdown below the front matter is the article. `people` and `publications` 
 
 These pages exist in both `content/fa/` and `content/en/`. Change both, and keep `translationKey` and `layout`.
 
-- **Home** (`_index.md`): `description` (the footer text and default meta description), `hero_title` and `hero_lead`. The rest of the page is filled from data: the About summary and labs, research areas, current people, the newest papers and active projects.
+- **Home** (`_index.md`): `description` (the footer text and default meta description), `hero_title`, `hero_lead`, `place` (the line above the title), `about_title` and `about_text` (the About summary) and `join_text` (the Join band). Empty ones fall back to the i18n text. The rest of the page is filled from data: labs, research areas, current people, the newest papers and active projects.
 - **About** (`layout: about`): `lead`, the introduction as the Markdown body, `facts` and `labs`.
-  - A `facts` row has a `label` and a `value`, or `from` to take the value from the site: `department` or `faculty` (from `hugo.toml`), `faculty_count` or `areas_count`. With `from`, any `value` is added after it. A row with no value is left out.
+  - A `facts` row has a `label` and a `value`, or `from` to take the value from the site: `department` or `faculty` (from `data/site.yaml`), `faculty_count` or `areas_count`. With `from`, any `value` is added after it. A row with no value is left out.
   - A `labs` entry has `title`, `text`, `short` (the one-line home page version), `remote: true` for a lab used remotely, `url` and `tools` (shown as tags). Labs have no photos.
 - **Join** (`layout: join`): `lead`, `requirements` (a list of strings), `topics` (`title`, `areas`, `project`), `faq` (`q`, `a`) and `apply`, the text of the closing "How to apply" section, shown with the group email.
-- **Contact** (`layout: contact`): `lead`, `office_hours` (also shown on About) and optional `directions` (Markdown). The address, email and map link come from `hugo.toml`, and the faculty list from `data/people/`.
+- **Contact** (`layout: contact`): `lead`, `office_hours` (also shown on About) and optional `directions` (Markdown). The address, email and map link come from `data/site.yaml`, and the faculty list from `data/people/`.
 
 Section list pages need only `title` and `lead` in `content/<lang>/<section>/_index.md`. Teaching also has `supervision_title` and `supervision_text`. Keep the `outputs` line on news, events and publications.
 
@@ -247,15 +247,25 @@ In `data/resources.yaml`, `category` is `code`, `data`, `guide` or `software`. `
 
 ## Site settings
 
+The group's details are in `data/site.yaml` (in the admin editor: "Site settings"):
+
+| Field | Effect |
+| --- | --- |
+| `group_fa`, `group_en`, `university_fa`, `university_en` | Header, footer, page titles and structured data. Required |
+| `department_*`, `faculty_*`, `address_*` | Home place line, About facts, Contact, footer and faculty profiles |
+| `email`, `phone`, `map` | Contact page, footer and Join buttons. An empty value is hidden |
+
+Layouts read them through `layouts/partials/site-param.html`: `<key>_<lang>`, then `<key>`. A field set to `""` stays empty.
+
 In `hugo.toml`:
 
 | Setting | Effect |
 | --- | --- |
 | `demo` | `true` shows the sample-data banner, and the content check counts sample values instead of failing on them |
-| `email`, `phone`, `github`, `map` | Contact page, footer and Join buttons. An empty `phone` is hidden |
+| `github` | The group's GitHub link |
 | `nav` | Header menu, in order. Each name is a page or section |
 | `credit`, `credit_url` | The footer credit and its link. Empty hides it |
-| `languages.*.params` | Group name, department, faculty, university, address and the weekly seminar line |
+| `languages.*.params.seminar` | The weekly seminar line |
 
 Labels for buttons, roles and empty states are in `i18n/fa.toml` and `i18n/en.toml`. Add a new key to both files.
 

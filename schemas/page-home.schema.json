@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Home page front matter (content/<lang>/_index.md)",
+  "type": "object",
+  "required": ["title"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {"$ref": "common.schema.json#/$defs/required_text"},
+    "description": {"$ref": "common.schema.json#/$defs/text"},
+    "hero_title": {"$ref": "common.schema.json#/$defs/text"},
+    "hero_lead": {"$ref": "common.schema.json#/$defs/text"},
+    "place": {"$ref": "common.schema.json#/$defs/text"},
+    "about_title": {"$ref": "common.schema.json#/$defs/text"},
+    "about_text": {"$ref": "common.schema.json#/$defs/text"},
+    "join_text": {"$ref": "common.schema.json#/$defs/text"}
+  }
+}

@@ -38,6 +38,10 @@ jobs:
             echo "::notice::content has no changes that $BASE does not have: no pull request needed."
             exit 0
           fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The INTAKE_TOKEN secret is missing, so the pull request cannot be opened. Add it (docs/admin-editor.md, set up step 1), then save again in the editor."
+            exit 1
+          fi
           {
             echo "Changes saved in the admin editor. Nothing is live until this pull request is merged; later saves are added to it."
             echo
@@ -68,14 +72,27 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.INTAKE_TOKEN }}
+          # Without the secret (a repository where the editor is not set up yet) check out with GITHUB_TOKEN, so the
+          # run can still tell that there is nothing to do.
+          token: ${{ secrets.INTAKE_TOKEN || github.token }}
       - name: Bring content level with the default branch
+        env:
+          HAS_TOKEN: ${{ secrets.INTAKE_TOKEN != '' }}
         run: |
           if ! git ls-remote --exit-code --heads origin content >/dev/null; then
             echo "::notice::There is no content branch yet: nothing to do."
             exit 0
           fi
           git fetch --quiet origin content
+          if [ "$(git rev-parse origin/content)" = "$(git rev-parse HEAD)" ]; then
+            echo "::notice::content is already level with $BASE."
+            exit 0
+          fi
+          if [ "$HAS_TOKEN" != "true" ]; then
+            # A push with GITHUB_TOKEN would not start CI on the next pull request, so stop here instead.
+            echo "::error::The INTAKE_TOKEN secret is missing, so content cannot be brought level with $BASE. Add it (docs/admin-editor.md, set up step 1), then rerun this job."
+            exit 1
+          fi
           lease="--force-with-lease=content:$(git rev-parse origin/content)"
           if git merge-base --is-ancestor origin/content HEAD; then
             git push origin HEAD:content  # a fast-forward: every save on content is merged

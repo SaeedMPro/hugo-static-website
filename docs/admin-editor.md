@@ -60,6 +60,7 @@ Do this on staging (`SaeedMPro/hugo-static-website`) first. When the trial works
 ## When something goes wrong
 
 - **No pull request appeared.** Open **Actions → Admin editor**. The usual cause is an expired `INTAKE_TOKEN`: create a new token and update the secret, then save again in the editor.
+- **"The INTAKE_TOKEN secret is missing".** The repository has a `content` branch but no token yet. Add the secret (set up step 1), then save again in the editor, or rerun the failed job in **Actions → Admin editor**. Until `content` exists, the workflow needs no token and only notes that there is nothing to do.
 - **CI fails on the pull request.** The check's summary names the file, the line and the problem, for example an id that does not exist. Fix it in the editor (on `content`) and save. The pull request updates.
 - **"content and main change the same lines".** Someone changed the same text through another pull request, such as the profile form. Resolve the conflict in the "Site content updates" pull request on GitHub (**Resolve conflicts**), or ask a developer.
 - **A field is missing from the editor.** Add it to `.pages.yml` next to its schema. `tests/test_pages_cms.py` lists schema fields the editor does not offer.

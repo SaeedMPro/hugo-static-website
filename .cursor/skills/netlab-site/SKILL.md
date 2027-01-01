@@ -9,8 +9,8 @@ Bilingual Hugo site: Persian at `/` (`content/fa`), English at `/en/` (`content/
 
 ## Rules that are easy to get wrong
 
-- **One YAML file per person, project, research area and event**: `data/people/<id>.yaml`, `data/projects/<id>.yaml`, `data/areas/<id>.yaml`, `data/events/<id>.yaml`. The filename is the id and the URL. Do not add Markdown pages beside the `_content.gotmpl` adapters.
-- **Publications, courses and resources are lists**, in `data/publications.yaml`, `data/courses.yaml` and `data/resources.yaml`. A paper is `/publications/#<id>`, never its own page.
+- **One YAML file per person, project, research area, event and paper**: `data/people/<id>.yaml`, `data/projects/<id>.yaml`, `data/areas/<id>.yaml`, `data/events/<id>.yaml`, `data/publications/<id>.yaml`. The filename is the id and the URL. Do not add Markdown pages beside the `_content.gotmpl` adapters.
+- **Courses and resources are lists**, in `data/courses.yaml` and `data/resources.yaml`. A paper is `/publications/#<id>`, never its own page. Templates read papers through `partials/pubs.html`, which adds each file name as `id`.
 - **Every public string has both `_fa` and `_en`.** Change both languages in the same edit. News is a pair of Markdown files, `content/fa/news/<id>.md` and `content/en/news/<id>.md`, with the same `translationKey`.
 - **Cross-links use ids only**, never names or URLs: `authors`, `members`, `advisors`, `areas`, `publications`, `speaker`, `instructors`. In `authors`, an outside author is a name with a capital letter, a space or Persian letters (`"A. External"`); a lower-case single word must be a person id.
 - **A new field goes in the schema too** (`schemas/*.schema.json`), or the content check rejects it as unknown. See "Development" in `README.md`.

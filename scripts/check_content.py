@@ -218,7 +218,7 @@ COLLECTIONS = [
     Collection("projects", "project.schema.json", _yaml("data/projects/*"), "file"),
     Collection("areas", "area.schema.json", _yaml("data/areas/*"), "file"),
     Collection("events", "event.schema.json", _yaml("data/events/*"), "file"),
-    Collection("publications", "publications.schema.json", _yaml("data/publications"), "list", "id"),
+    Collection("publications", "publications.schema.json", _yaml("data/publications/*"), "file"),
     Collection("courses", "courses.schema.json", _yaml("data/courses"), "list", "id"),
     Collection("resources", "resources.schema.json", _yaml("data/resources"), "list", "id"),
     Collection("news", "news.schema.json", ("content/*/news/*.md", "content/*/news/*/index.md"), "page",
@@ -539,7 +539,7 @@ def consistency_checks(site: Site) -> None:
     for r in site.records["publications"]:
         p = r.data
         if p.get("type") in ("journal", "conference", "thesis") and blank(p.get("venue")) and blank(p.get("school")):
-            warn(r, "pub-venue", f"{r.id}: no venue (the journal, conference or university)", "id")
+            warn(r, "pub-venue", f"{r.id}: no venue (the journal, conference or university)", "title")
         authors = ids_in(p.get("authors"))
         if authors and not any(a in people for a in authors):
             warn(r, "pub-member", f"{r.id}: no author is a group member, so the paper is on no one's profile",
@@ -551,7 +551,7 @@ def consistency_checks(site: Site) -> None:
                 and not (blank(p.get("thesis_fa")) and blank(p.get("thesis_en")))
                 and not any(q.data.get("type") == "thesis" and r.id in ids_in(q.data.get("authors"))
                             for q in site.records["publications"])):
-            warn(r, "alumni-thesis", f"{r.id} has graduated with a thesis title, but data/publications.yaml has no "
+            warn(r, "alumni-thesis", f"{r.id} has graduated with a thesis title, but data/publications/ has no "
                                      f"thesis entry with them as author", "thesis_en" if "thesis_en" in p else "thesis_fa")
 
     for r in people.values():

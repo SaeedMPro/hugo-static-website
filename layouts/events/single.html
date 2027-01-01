@@ -26,7 +26,7 @@
 {{- with .Params.supervisor }}{{ with site.GetPage (printf "/people/%s" .) }}{{ $supervisor = . }}{{ end }}{{ end -}}
 {{- /* Related work and the news item that reports on the event. */ -}}
 {{- $pubs := slice -}}
-{{- range .Params.publications }}{{ range where site.Data.publications "id" . }}{{ $pubs = $pubs | append . }}{{ end }}{{ end -}}
+{{- range .Params.publications }}{{ range where (partialCached "pubs.html" "pubs") "id" . }}{{ $pubs = $pubs | append . }}{{ end }}{{ end -}}
 {{- $projects := slice -}}
 {{- range .Params.projects }}{{ with site.GetPage (printf "/projects/%s" .) }}{{ $projects = $projects | append . }}{{ end }}{{ end -}}
 {{- $story := "" -}}

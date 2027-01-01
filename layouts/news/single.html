@@ -17,7 +17,7 @@
 {{- if and (ge $at 0) (lt $at (sub (len $all) 1)) }}{{ $newer = index $all (add $at 1) }}{{ end -}}
 {{- /* Related publications (front matter ids, in order) and people. */ -}}
 {{- $pubs := slice -}}
-{{- range .Params.publications }}{{ range where site.Data.publications "id" . }}{{ $pubs = $pubs | append . }}{{ end }}{{ end -}}
+{{- range .Params.publications }}{{ range where (partialCached "pubs.html" "pubs") "id" . }}{{ $pubs = $pubs | append . }}{{ end }}{{ end -}}
 {{- $people := slice -}}
 {{- range .Params.people }}{{ with site.GetPage (printf "/people/%s" .) }}{{ $people = $people | append . }}{{ end }}{{ end -}}
 <header class="page-head">

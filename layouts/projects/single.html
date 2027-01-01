@@ -19,7 +19,7 @@
 {{- range .Params.members }}{{ with site.GetPage (printf "/people/%s" .) }}{{ $team = $team | append . }}{{ end }}{{ end -}}
 
 {{- $pubs := slice -}}
-{{- range .Params.publications }}{{ range first 1 (where (site.Data.publications | default slice) "id" .) }}{{ $pubs = $pubs | append . }}{{ end }}{{ end -}}
+{{- range .Params.publications }}{{ range first 1 (where (partialCached "pubs.html" "pubs") "id" .) }}{{ $pubs = $pubs | append . }}{{ end }}{{ end -}}
 
 {{- $areas := slice -}}
 {{- range .Params.areas }}{{ with site.GetPage (printf "/research/%s" .) }}{{ $areas = $areas | append . }}{{ end }}{{ end -}}

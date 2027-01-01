@@ -2,7 +2,7 @@
 {{- /* Publications, newest first, grouped by year. The text box and the type pills are site.js filters
   (data-filter-*); site.js also hides empty year sections, shows the empty note and fills the status line.
   pubs-filter.html adds the "clear filters" button. */ -}}
-{{- $pubs := sort (site.Data.publications | default slice) "year" "desc" -}}
+{{- $pubs := sort (partialCached "pubs.html" "pubs") "year" "desc" -}}
 {{- $n := len $pubs -}}
 
 {{- /* Years present (newest first) and types present, known types first. */ -}}
@@ -72,7 +72,7 @@
 {{ end }}
 
 {{ define "scripts" }}
-{{- if site.Data.publications }}
+{{- if (partialCached "pubs.html" "pubs") }}
 {{ partial "pubs-filter.html" . }}
 {{- end }}
 {{ end }}

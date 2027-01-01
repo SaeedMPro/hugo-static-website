@@ -50,7 +50,7 @@ Content lives in two places. Records about people, papers and projects are YAML 
 | Research areas | `data/areas/<id>.yaml` | `/research/<id>/` |
 | Projects | `data/projects/<id>.yaml` | `/projects/<id>/` |
 | Events | `data/events/<id>.yaml` | `/events/<id>/` |
-| Publications | `data/publications.yaml` | `/publications/#<id>` and `publications.bib` |
+| Publications | `data/publications/<id>.yaml` | `/publications/#<id>` and `publications.bib` |
 | Courses | `data/courses.yaml` | The teaching page and faculty profiles |
 | Resources | `data/resources.yaml` | The resources page |
 | News | `content/<lang>/news/<id>.md` | `/news/<id>/` |
@@ -83,7 +83,7 @@ Records refer to each other by id only, for example in `authors`, `members`, `ad
 | Output | Location |
 | --- | --- |
 | HTML pages | Both languages |
-| BibTeX | `/publications/publications.bib`, built from `data/publications.yaml` |
+| BibTeX | `/publications/publications.bib`, built from `data/publications/` |
 | Search index | `/index.json`, `/en/index.json`, read in the browser by `assets/js/search.js` |
 | iCalendar, RSS | `/events/index.ics`, `/news/index.xml`, when those sections are published |
 | Sitemap, robots.txt, JSON-LD | Generated for search engines |

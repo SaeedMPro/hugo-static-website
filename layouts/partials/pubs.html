@@ -1,0 +1,8 @@
+{{- /* context: ignored (call it as partialCached "pubs.html" "pubs"). Returns every publication as one list, in file
+  name order: data/publications/<id>.yaml, each with its file name added as "id", the anchor on the publications page.
+  Templates sort it by year. */ -}}
+{{- $res := slice -}}
+{{- range $id, $p := site.Data.publications | default dict -}}
+  {{- $res = $res | append (merge $p (dict "id" $id)) -}}
+{{- end -}}
+{{- return $res -}}

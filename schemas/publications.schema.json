@@ -1,15 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Publications (data/publications.yaml)",
-  "type": "array",
-  "items": {"$ref": "#/$defs/publication"},
+  "title": "Publication (data/publications/<id>.yaml)",
+  "description": "One paper per file. The file name is its id and its anchor on the publications page (/publications/#<id>).",
+  "$ref": "#/$defs/publication",
   "$defs": {
     "publication": {
       "type": "object",
-      "required": ["id", "year", "type", "title", "authors"],
+      "required": ["year", "type", "title", "authors"],
       "additionalProperties": false,
       "properties": {
-        "id": {"$ref": "common.schema.json#/$defs/id", "description": "Unique. The page anchor is /publications/#<id>."},
         "year": {"type": "integer", "minimum": 1900, "maximum": 2100, "description": "Gregorian year."},
         "type": {"enum": ["journal", "conference", "thesis", "preprint"]},
         "lang": {"enum": ["en", "fa", null], "description": "Language of the citation. Default en."},

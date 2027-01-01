@@ -35,7 +35,7 @@
 {{- end -}}
 {{- $courses := where (site.Data.courses | default slice) "instructors" "intersect" (slice $pid) -}}
 {{- $teachHref := "" }}{{ with partial "published.html" "teaching" }}{{ $teachHref = .RelPermalink }}{{ end -}}
-{{- $pubs := sort (where (site.Data.publications | default slice) "authors" "intersect" (slice $pid)) "year" "desc" -}}
+{{- $pubs := sort (where (partialCached "pubs.html" "pubs") "authors" "intersect" (slice $pid)) "year" "desc" -}}
 {{- $students := slice -}}
 {{- with $people -}}
   {{- $mine := where .Pages "Params.advisors" "intersect" (slice $pid) -}}

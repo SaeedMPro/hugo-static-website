@@ -4,7 +4,7 @@
 A submission is a bundle: a folder holding submission.json and the files the member uploaded. The Apps Script in
 intake/apps-script/ makes one bundle per form response. It either commits it to a branch, where
 .github/workflows/intake.yml runs this script (automatic), or puts it in a zip in Drive (manual). This script merges
-each bundle into data/people/<id>.yaml, data/publications.yaml, static/people/ and static/cv/, then runs the content
+each bundle into data/people/<id>.yaml, data/publications/<id>.yaml, static/people/ and static/cv/, then runs the content
 check.
 
     python3 scripts/intake.py export.zip                  # manual: then review `git diff`, commit, open a PR
@@ -552,11 +552,10 @@ def pub_id(csl: dict, year: int, taken: set) -> str:
 
 
 def add_publications(root: Path, dois: list, people: dict, submitter: str, fetch, res: Result) -> None:
-    path = root / "data" / "publications.yaml"
+    folder = root / "data" / "publications"
     site = check_content.Site(root)
     known = {str(r.data.get("doi") or "").lower(): r.id for r in site.records["publications"] if r.data.get("doi")}
     taken = set(site.ids["publications"])
-    entries = []
     for doi in dois:
         if doi.lower() in known:
             res.pubs_known.append(f"{doi} (`{known[doi.lower()]}`)")
@@ -577,21 +576,18 @@ def add_publications(root: Path, dois: list, people: dict, submitter: str, fetch
         pid = pub_id(csl, year, taken)
         taken.add(pid)
         venue = first(csl.get("container-title")) or (first(csl.get("publisher")) if kind != "journal" else "")
-        lines = [f"- id: {pid}", f"  year: {year}", f"  type: {kind}", f"  title: {q(title)}",
-                 "  authors: [" + ", ".join(a if check_content.ID_RE.match(a) else q(a) for a in authors) + "]"]
+        lines = [f"year: {year}", f"type: {kind}", f"title: {q(title)}",
+                 "authors: [" + ", ".join(a if check_content.ID_RE.match(a) else q(a) for a in authors) + "]"]
         if venue:
-            lines.append(f"  {'school' if kind == 'thesis' else 'venue'}: {q(venue)}")
-        lines.append(f"  doi: {q(doi)}")
+            lines.append(f"{'school' if kind == 'thesis' else 'venue'}: {q(venue)}")
+        lines.append(f"doi: {q(doi)}")
         if re.search("[؀-ۿ]", title):
-            lines.append("  lang: fa")
-        entries.append("\n".join(lines))
+            lines.append("lang: fa")
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{pid}.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        res.touched.add(f"data/publications/{pid}.yaml")
         known[doi.lower()] = pid
         res.pubs_added.append(f"`{pid}`: {title} ({venue + ', ' if venue else ''}{year})")
-    if entries:
-        text = path.read_text(encoding="utf-8") if path.exists() else ""
-        text = (text.rstrip("\n") + "\n" if text.strip() else "") + "\n".join(entries) + "\n"
-        path.write_text(text, encoding="utf-8")
-        res.touched.add("data/publications.yaml")
 
 
 # ---------------------------------------------------------------------------------------------------------------------

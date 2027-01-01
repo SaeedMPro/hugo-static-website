@@ -1,7 +1,7 @@
 {{- /* context: how many. Returns the newest publications: years in descending order, entries of the same year
-  in the order of data/publications.yaml. */ -}}
+  in file name order (partials/pubs.html). */ -}}
 {{- $n := . -}}
-{{- $pubs := site.Data.publications | default slice -}}
+{{- $pubs := (partialCached "pubs.html" "pubs") -}}
 {{- $years := slice -}}
 {{- range $pubs }}{{ $years = $years | append (int .year) }}{{ end -}}
 {{- $res := slice -}}

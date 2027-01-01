@@ -50,7 +50,7 @@
   alt has the members' names in the other script, the type in both languages and the research areas. */ -}}
 {{- with site.GetPage "publications" -}}
   {{- $base := .RelPermalink -}}
-  {{- range sort (site.Data.publications | default slice) "year" "desc" -}}
+  {{- range sort (partialCached "pubs.html" "pubs") "year" "desc" -}}
     {{- $p := . -}}
     {{- $plang := $p.lang | default "en" -}}
     {{- $olang := cond (eq $plang "fa") "en" "fa" -}}

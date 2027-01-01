@@ -34,7 +34,7 @@
     {{- if and $label $items }}{{ $skills = $skills | append (dict "label" $label "items" $items) }}{{ end -}}
   {{- end -}}
 {{- end -}}
-{{- $pubs := sort (where (site.Data.publications | default slice) "authors" "intersect" (slice $pid)) "year" "desc" -}}
+{{- $pubs := sort (where (partialCached "pubs.html" "pubs") "authors" "intersect" (slice $pid)) "year" "desc" -}}
 
 {{- /* Group-mates: current students who share a supervisor; with no supervisor set, current students of the same role. */ -}}
 {{- $mates := slice -}}

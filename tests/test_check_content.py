@@ -78,13 +78,15 @@ class CheckerTest(unittest.TestCase):
         self.assertFinds(cc.ERROR, "missing required field 'role'")
 
     def test_publication_year_must_be_a_number(self):
-        edit(self.f("data/publications.yaml"), "  year: 2024\n", '  year: "2024"\n')
-        self.assertFinds(cc.ERROR, "zz-sample-thesis.year: expected a whole number, found text")
+        edit(self.f("data/publications/zz-sample-thesis.yaml"), "year: 2024\n", 'year: "2024"\n')
+        self.assertFinds(cc.ERROR, "year: expected a whole number, found text",
+                         "data/publications/zz-sample-thesis.yaml")
 
     def test_doi_with_its_url_prefix(self):
-        edit(self.f("data/publications.yaml"), 'doi: "10.1000/zz-sample.2030.2"',
+        edit(self.f("data/publications/zz-sample-conference.yaml"), 'doi: "10.1000/zz-sample.2030.2"',
              'doi: "https://doi.org/10.1000/zz-sample.2030.2"')
-        self.assertFinds(cc.ERROR, "zz-sample-conference.doi:")
+        self.assertFinds(cc.ERROR, "doi:",
+                         "data/publications/zz-sample-conference.yaml")
 
     # --- ids and files --------------------------------------------------------------------------------------------
 
@@ -106,8 +108,9 @@ class CheckerTest(unittest.TestCase):
                          "content/en/news/zz-sample-news.md", 7)
 
     def test_author_id_typo_versus_outside_author_names(self):
-        edit(self.f("data/publications.yaml"), "authors: [zz-sample-alumni]", "authors: [zz-sample-alumnus]")
-        self.assertFinds(cc.ERROR, "zz-sample-thesis.authors[0]: no person with id 'zz-sample-alumnus'")
+        edit(self.f("data/publications/zz-sample-thesis.yaml"), "authors: [zz-sample-alumni]", "authors: [zz-sample-alumnus]")
+        self.assertFinds(cc.ERROR, "authors[0]: no person with id 'zz-sample-alumnus'",
+                         "data/publications/zz-sample-thesis.yaml")
         # "A. Outside" and "علی بیرونی" are outside authors written as names: no error for them.
         self.assertFalse([f for f in self.findings(cc.ERROR) if "Outside" in f.message or "بیرونی" in f.message])
 
@@ -131,8 +134,10 @@ class CheckerTest(unittest.TestCase):
         self.assertEqual(self.findings(cc.ERROR), [])
 
     def test_duplicate_publication_id(self):
-        edit(self.f("data/publications.yaml"), "- id: zz-sample-preprint", "- id: zz-sample-thesis")
-        self.assertFinds(cc.ERROR, "id 'zz-sample-thesis' is used twice")
+        # One paper per file, named by its id: a .yml twin of a .yaml file is the same id twice.
+        self.f("data/publications/zz-sample-thesis.yml").write_text(
+            self.f("data/publications/zz-sample-thesis.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+        self.assertFinds(cc.ERROR, "has the same id; keep one of the two files")
 
     def test_file_name_is_the_id(self):
         self.f("data/areas/zz-sample-area.yaml").rename(self.f("data/areas/Sample_Area.yaml"))
@@ -180,16 +185,16 @@ class CheckerTest(unittest.TestCase):
     # --- consistency warnings -------------------------------------------------------------------------------------
 
     def test_publication_without_a_venue(self):
-        edit(self.f("data/publications.yaml"), '  venue: "Journal of Fixtures"\n', "")
+        edit(self.f("data/publications/zz-sample-journal.yaml"), 'venue: "Journal of Fixtures"\n', "")
         self.assertFinds(cc.WARNING, "zz-sample-journal: no venue")
 
     def test_graduate_without_a_thesis_entry(self):
-        edit(self.f("data/publications.yaml"), "authors: [zz-sample-alumni]", "authors: [zz-sample-faculty]")
+        edit(self.f("data/publications/zz-sample-thesis.yaml"), "authors: [zz-sample-alumni]", "authors: [zz-sample-faculty]")
         self.assertFinds(cc.WARNING, "zz-sample-alumni has graduated with a thesis title")
 
     def test_paper_with_no_member_author(self):
-        edit(self.f("data/publications.yaml"), "authors: [zz-sample-faculty]\n  url:",
-             'authors: ["A. Outside"]\n  url:')
+        edit(self.f("data/publications/zz-sample-preprint.yaml"), "authors: [zz-sample-faculty]",
+             'authors: ["A. Outside"]')
         self.assertFinds(cc.WARNING, "zz-sample-preprint: no author is a group member")
 
     def test_project_paper_by_none_of_its_members(self):
@@ -275,15 +280,17 @@ class CheckerTest(unittest.TestCase):
         self.assertTrue(cc.gaps(cc.Site(self.root)))
 
     def test_ids_written_as_fields_are_schema_errors_only(self):
-        edit(self.f("data/publications.yaml"), "authors: [zz-sample-alumni]", "authors:\n    - name: zz-sample-alumni")
+        edit(self.f("data/publications/zz-sample-thesis.yaml"), "authors: [zz-sample-alumni]", "authors:\n  - name: zz-sample-alumni")
         edit(self.f("data/projects/zz-sample-project.yaml"), "members: [zz-sample-faculty, zz-sample-phd,",
              "members:\n  - id: zz-sample-faculty\nx: [zz-sample-phd,")
-        self.assertFinds(cc.ERROR, "zz-sample-thesis.authors[0]: expected text, found a set of fields")
+        self.assertFinds(cc.ERROR, "authors[0]: expected text, found a set of fields",
+                         "data/publications/zz-sample-thesis.yaml")
         self.assertFinds(cc.ERROR, "members[0]: expected text, found a set of fields")
 
     def test_text_where_a_list_is_expected_gives_no_follow_on_warnings(self):
-        edit(self.f("data/publications.yaml"), "authors: [zz-sample-alumni]", "authors: zz-sample-alumni")
-        self.assertFinds(cc.ERROR, "zz-sample-thesis.authors: expected a list, found text")
+        edit(self.f("data/publications/zz-sample-thesis.yaml"), "authors: [zz-sample-alumni]", "authors: zz-sample-alumni")
+        self.assertFinds(cc.ERROR, "authors: expected a list, found text",
+                         "data/publications/zz-sample-thesis.yaml")
         self.assertFalse([f for f in self.findings(cc.WARNING) if "zz-sample-thesis: no author" in f.message])
 
     def test_unknown_fields_of_different_types(self):
@@ -305,12 +312,11 @@ class CheckerTest(unittest.TestCase):
         self.assertEqual([f for f in self.findings() if f.level != cc.DEMO], [])
 
     def test_a_merge_key_may_override_fields(self):
-        with open(self.f("data/publications.yaml"), "a", encoding="utf-8") as fh:
-            fh.write('- &base\n  id: zz-merge-a\n  year: 2030\n  type: preprint\n  title: "Merge A"\n'
-                     '  authors: [zz-sample-faculty]\n  url: "https://zz-sample.test/a"\n'
-                     '- <<: *base\n  id: zz-merge-b\n  title: "Merge B"\n')
+        with open(self.f("data/courses.yaml"), "a", encoding="utf-8") as fh:
+            fh.write('- &base\n  id: zz-merge-a\n  level: msc\n  title_fa: "الف"\n  title_en: "Merge A"\n'
+                     '- <<: *base\n  id: zz-merge-b\n  title_en: "Merge B"\n')
         self.assertEqual([f for f in self.findings() if f.level != cc.DEMO], [])
-        self.assertLessEqual({"zz-merge-a", "zz-merge-b"}, cc.Site(self.root).ids["publications"])
+        self.assertLessEqual({"zz-merge-a", "zz-merge-b"}, cc.Site(self.root).ids["courses"])
 
     def test_yml_files_are_checked_too(self):
         self.f("data/people/zz-sample-new.yml").write_text('name_fa: "x"\nname_en: "x"\nrole: bsc\nzzq: 1\n',

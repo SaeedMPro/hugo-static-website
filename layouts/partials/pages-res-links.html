@@ -24,7 +24,7 @@
 {{- $pub := "" }}{{ $pubHref := "" -}}
 {{- with $r.publication -}}
   {{- $id := . -}}
-  {{- with where (site.Data.publications | default slice) "id" $id -}}
+  {{- with where (partialCached "pubs.html" "pubs") "id" $id -}}
     {{- $pub = index . 0 -}}
     {{- $pubHref = printf "#%s" $id -}}
     {{- with site.GetPage "publications" }}{{ $pubHref = printf "%s#%s" .RelPermalink $id }}{{ end -}}

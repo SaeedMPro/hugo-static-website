@@ -6,7 +6,7 @@ How to add and change content on the MCTN site. For how the site is built, see t
 
 - **Both languages.** Every public string has a Persian field (`_fa`) and an English field (`_en`). Change both in the same edit. The content check warns when only one is filled in.
 - **Optional means empty.** A heading, button or link appears only when its field has a value. Leave a field empty or delete it. Never type a placeholder such as `[Phone]`.
-- **Ids connect records.** A person's, project's, area's or event's id is its file name (`kaviani.yaml` → `kaviani`). A paper's id is its `id` field. Use ids, never names or URLs, in `authors`, `members`, `advisors`, `areas`, `publications`, `speaker` and `instructors`.
+- **Ids connect records.** A person's, project's, area's, event's or paper's id is its file name (`kaviani.yaml` → `kaviani`). Use ids, never names or URLs, in `authors`, `members`, `advisors`, `areas`, `publications`, `speaker` and `instructors`.
 - **Before deleting a record, search the repository for its id** and remove every reference.
 - **File paths** point under `static/`: `photo: "people/karimi.jpg"` means `static/people/karimi.jpg`. A leading slash, as the admin editor writes it (`/people/karimi.jpg`), means the same. This applies to `photo`, `cover`, `cv`, `cv_fa`, `cv_en`, `pdf` and `slides`.
 - **Keep the tone academic:** plain headings, and link text that names the destination.
@@ -105,29 +105,29 @@ A faculty page also lists the person's courses (through `instructors` in `data/c
 
 ## Publications
 
-Add an item to `data/publications.yaml`. Hugo builds `publications.bib` from this file, so you never write BibTeX.
+One file per paper: `data/publications/<id>.yaml`. The file name is the paper's id and its anchor, `/publications/#<id>`. The convention is the first author's family name, the year and one word (`karimi2026p4.yaml`). Hugo builds `publications.bib` from these files, so you never write BibTeX. Papers are listed by year, newest first, and by file name within a year.
 
 ```yaml
-- id: karimi2026p4       # unique; the anchor is /publications/#karimi2026p4
-  year: 2026
-  type: conference       # journal | conference | thesis | preprint
-  areas: ["sdn"]
-  title: "…"             # in the paper's own language, on both sites
-  authors: [karimi, kaviani, "A. External"]
-  venue: "…"
-  pdf: ""                # "papers/karimi2026.pdf"
-  doi: ""                # the DOI only, without https://doi.org/
-  url: ""                # the paper's page, when it has no DOI
-  code: ""
-  slides: ""
-  lang: en               # fa for a Persian citation (right to left, Persian names)
+# data/publications/karimi2026p4.yaml
+year: 2026
+type: conference       # journal | conference | thesis | preprint
+areas: ["sdn"]
+title: "…"             # in the paper's own language, on both sites
+authors: [karimi, kaviani, "A. External"]
+venue: "…"
+pdf: ""                # "papers/karimi2026.pdf"
+doi: ""                # the DOI only, without https://doi.org/
+url: ""                # the paper's page, when it has no DOI
+code: ""
+slides: ""
+lang: en               # fa for a Persian citation (right to left, Persian names)
 ```
 
 An `authors` entry that matches a file in `data/people/` becomes a link. Write an outside author as a name with a capital letter, a space or Persian letters (`"A. External"`, `"علی بیرونی"`). A lower-case single word is read as a person id, and the content check reports it if no such person exists, so a typo such as `karimy` is caught.
 
 A thesis uses `type: thesis` and may set `degree: phd` or `degree: msc`, and `school`. Without `degree`, the BibTeX entry is a master's thesis. The content check warns about a graduate whose thesis has no entry.
 
-To remove a paper, delete the item and remove its id from project `publications` lists and from news or event front matter.
+To remove a paper, delete its file and remove its id from project `publications` lists and from news or event front matter.
 
 ## Projects
 
@@ -291,7 +291,7 @@ Each problem is reported on one line, with the file and line number:
 
 ```text
 data/people/karimi.yaml:8: error: unknown field 'adviser' (did you mean 'advisors'?); it is ignored by the site
-data/publications.yaml:6: error: karimi2026edge.authors[0]: no person with id 'karimy' (did you mean 'karimi'?). Write an outside author as a name, such as "A. External"
+data/publications/karimi2026edge.yaml:3: error: authors[0]: no person with id 'karimy' (did you mean 'karimi'?). Write an outside author as a name, such as "A. External"
 data/areas/iot.yaml:9: warning: summary: has summary_fa but no summary_en, so the English page leaves it out
 ```
 
@@ -318,7 +318,7 @@ On a pull request, problems appear as annotations on the changed lines. GitHub s
   "./schemas/project.schema.json": "/data/projects/*.yaml",
   "./schemas/area.schema.json": "/data/areas/*.yaml",
   "./schemas/event.schema.json": "/data/events/*.yaml",
-  "./schemas/publications.schema.json": "/data/publications.yaml",
+  "./schemas/publications.schema.json": "/data/publications/*.yaml",
   "./schemas/courses.schema.json": "/data/courses.yaml",
   "./schemas/resources.schema.json": "/data/resources.yaml"
 }

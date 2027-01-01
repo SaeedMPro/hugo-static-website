@@ -11,7 +11,7 @@
 {{- $meta := .meta | default "" -}}
 {{- if and (not $meta) (eq .type "publication") (strings.Contains .url "#") -}}
   {{- $id := index (split .url "#") 1 -}}
-  {{- range first 1 (where (site.Data.publications | default slice) "id" $id) -}}
+  {{- range first 1 (where (partialCached "pubs.html" "pubs") "id" $id) -}}
     {{- $plang := .lang | default "en" -}}
     {{- $type := .type -}}
     {{- if in (slice "journal" "conference" "thesis" "preprint") .type -}}

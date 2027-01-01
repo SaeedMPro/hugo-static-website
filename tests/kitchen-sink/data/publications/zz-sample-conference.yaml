@@ -1,0 +1,8 @@
+year: 2030
+type: conference
+lang: fa
+areas: ["zz-sample-area"]
+title: "مقالهٔ کنفرانسی آزمایشی"
+authors: [zz-sample-phd, "علی بیرونی", zz-sample-faculty]
+venue: "کنفرانس آزمایشی"
+doi: "10.1000/zz-sample.2030.2"

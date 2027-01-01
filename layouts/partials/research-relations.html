@@ -5,7 +5,7 @@
 {{- $projects := slice -}}
 {{- with site.GetPage "projects" }}{{ $projects = where .Pages.ByWeight "Params.areas" "intersect" $ids }}{{ end -}}
 {{- $pubs := slice -}}
-{{- with site.Data.publications }}{{ $pubs = sort (where . "areas" "intersect" $ids) "year" "desc" }}{{ end -}}
+{{- with (partialCached "pubs.html" "pubs") }}{{ $pubs = sort (where . "areas" "intersect" $ids) "year" "desc" }}{{ end -}}
 {{- $people := slice -}}
 {{- $now := slice -}}
 {{- with site.GetPage "people" -}}

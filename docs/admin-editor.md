@@ -13,7 +13,11 @@ The site's admin edits pages, publications, people, projects, research areas and
 
 نکته‌ها:
 - هر صفحه دو نسخه دارد، فارسی و انگلیسی. هر دو را به‌روز کنید.
-- در فیلدهایی که «شناسه» می‌خواهند (مثلاً نویسندگان مقاله یا استاد راهنما)، شناسهٔ عضو را بنویسید، مثلاً `kaviani`. شناسهٔ هر عضو نام فایل او در بخش «اعضا» است.
+- حوزه‌های پژوهشی، استاد راهنما، اعضای پروژه و مقاله‌های پروژه را از فهرست انتخاب کنید؛ با تایپ چند حرف از نام جستجو می‌شود.
+- فقط در «نویسندگان» مقاله، برای عضو گروه شناسهٔ او را بنویسید (مثلاً `kaviani`، همان نام فایل او در «اعضا») و برای نویسندهٔ بیرونی نام کامل (مثلاً «A. Smith»).
+- مقالهٔ تازه را با **افزودن مقاله** در «انتشارات» بسازید. نام فایل را کوتاه بگذارید، مثل `karimi2026edge`؛ بعداً قابل تغییر نیست.
+- عکس تا ۲ مگابایت و رزومه تا ۵ مگابایت. نام فایل‌ها خودکار یکتا می‌شود.
+- پیوند **Open page** صفحهٔ همان مورد را روی سایت باز می‌کند. تغییرها فقط بعد از تأیید درخواست تغییر آنجا دیده می‌شوند.
 - اگر هنگام ذخیره خطایی دیدید یا مطمئن نبودید، به مسئول سایت خبر دهید.
 
 ## How it works
@@ -35,8 +39,10 @@ Admin → Pages CMS (branch: content) ── one commit per save ──> branch 
 **Rules:**
 - Every save is a commit on `content`. Later saves are added to the open pull request, so review the whole diff before merging.
 - The editor rewrites the file it saves. Unknown keys are kept, but comments in that file are dropped. The meaning of each field is in its help text in `.pages.yml` and in the [content guide](content.md).
-- Photos go to `static/people/`, CVs to `static/cv/` and project images to `static/projects/`. The saved value has a leading slash, such as `/people/karimi.jpg`, which the site accepts.
-- References to other records (members, areas, projects, publications) are typed as ids. The content check reports an id that does not exist.
+- Photos go to `static/people/` (up to 2 MB), CVs to `static/cv/` (5 MB) and project images to `static/projects/` (3 MB). Each upload gets a unique random name, so two files called `photo.jpg` never replace each other. The saved value has a leading slash, such as `/people/x7f2k9.jpg`, which the site accepts.
+- References to other records (research areas, advisors, project members, papers) are picked from a searchable list of names, and the id is saved. Publication authors stay as typed text, because outside authors are written as names.
+- Each paper is its own file, `data/publications/<id>.yaml`. When adding one, the editor suggests the file name from the title; a shorter id such as `karimi2026edge` is better, because it becomes the paper's anchor. It cannot be changed after the first save.
+- Each member, project, research area, paper and page has an **Open page** link to the live site (production).
 
 ## Set up (owner, once per repository)
 

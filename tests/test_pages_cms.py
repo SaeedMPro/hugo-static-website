@@ -109,8 +109,28 @@ class PagesConfigTest(unittest.TestCase):
             if field.get("type") == "object":
                 obj, obj_doc = object_of(props[name], doc, self.schemas)
                 self.compare(f"{where}.{name}", field["fields"], obj, obj_doc)
+            if field.get("type") == "reference":
+                self.check_reference(f"{where}.{name}", field, props[name], doc)
         missing = set(props) - names - NOT_IN_EDITOR.get(where, set())
         self.assertFalse(missing, f"{where}: schema fields missing from the editor: {sorted(missing)}")
+
+    def check_reference(self, where: str, field: dict, prop: dict, doc: dict) -> None:
+        """A pick-from-list field must list the collection the schema's x-ref names, store a bare id, and be a list
+        exactly when the schema expects a list."""
+        node, node_doc = resolve(prop, doc, self.schemas)
+        many = "items" in node
+        if many:
+            node, _ = resolve(node["items"], node_doc, self.schemas)
+        opts = field["options"]
+        self.assertEqual(opts["collection"], node.get("x-ref"), f"{where}: lists another collection than the schema")
+        self.assertEqual(bool(opts.get("multiple")), many, f"{where}: one value versus a list differs from the schema")
+        self.assertEqual(opts.get("value"), "{basename}", f"{where}: must save the id (the file name)")
+        target = next((e for e in self.entries() if e["name"] == opts["collection"]), None)
+        self.assertIsNotNone(target, f"{where}: no editor entry named {opts['collection']}")
+        self.assertEqual(target["type"], "collection", f"{where}: {opts['collection']} is not a collection")
+        target_schema = self.schemas[schema_for(self.sample_path(target))]
+        for token in re.findall(r"\{fields\.(\w+)\}", opts.get("label", "")):
+            self.assertIn(token, resolve(target_schema, target_schema, self.schemas)[0]["properties"], where)
 
     def test_every_entry_matches_its_schema(self):
         for entry in self.entries():
@@ -123,7 +143,7 @@ class PagesConfigTest(unittest.TestCase):
                                     f"{entry['name']}: {path} is not checked by any schema in check_content.py")
                     continue
                 doc = self.schemas[schema]
-                node, node_doc = object_of(doc, doc, self.schemas) if entry.get("list") else (doc, doc)
+                node, node_doc = object_of(doc, doc, self.schemas) if entry.get("list") else resolve(doc, doc, self.schemas)
                 self.compare(entry["name"], entry["fields"], node, node_doc)
 
     def test_names_are_unique(self):
@@ -137,9 +157,21 @@ class PagesConfigTest(unittest.TestCase):
         used = {f.get("component") for e in self.entries() for f in self._all_fields(e["fields"])}
         self.assertLessEqual(used - {None}, set(self.components), "a field uses an unknown component")
 
+    def test_list_summaries_name_real_fields(self):
+        """A collapsed list item shows "{index}. {field}"; a misspelt field would show an empty summary."""
+        for e in self.entries():
+            for f in self._all_fields(e["fields"]):
+                f = self.expand(f)
+                summary = ((f.get("list") or {}) if isinstance(f.get("list"), dict) else {}).get(
+                    "collapsible", {}).get("summary", "")
+                names = {sub["name"] for sub in f.get("fields", [])} | {"index"}
+                for token in re.findall(r"\{(\w+)\}", summary):
+                    self.assertIn(token, names, f"{e['name']}.{f['name']}: summary uses unknown field {token}")
+
     def _all_fields(self, fields):
         for f in fields:
             yield f
+            f = self.expand(f)
             if f.get("type") == "object":
                 yield from self._all_fields(f["fields"])
 
